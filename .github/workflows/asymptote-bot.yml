@@ -1,0 +1,27 @@
+name: Bot Asymptote
+on:
+  pull_request:
+    paths:
+      - 'asymptote/**'
+      - 'tests/**'
+      - '.github/workflows/asymptote-bot.yml'
+  workflow_dispatch:
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer Playwright
+        run: |
+          npm init -y >/dev/null
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Lancer le bot
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          node tests/asymptote-bot.js
