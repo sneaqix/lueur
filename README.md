@@ -5,3 +5,8 @@ Tower defense 2D jouable dans le navigateur : place et améliore des tours pour 
 Jouer : https://sneaqix.github.io/lueur/
 
 Tout le jeu tient dans `index.html` (HTML + canvas + JavaScript, sans dépendance). La progression est sauvegardée dans le navigateur (localStorage) ; un code de sauvegarde permet de la transférer entre appareils.
+
+## Asymptote
+
+Tower defense mathématique : les tours sont des fonctions, les ennemis des nombres à ramener à 0.
+Jouer : https://sneaqix.github.io/lueur/asymptote/
