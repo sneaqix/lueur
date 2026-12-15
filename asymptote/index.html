@@ -246,6 +246,21 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
 /* téléphone tenu en portrait : toute l'interface est pivotée en paysage */
 html.rot,html.rot body{overflow:hidden;height:100%}
 html.rot body{position:fixed;top:0;left:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+/* héros */
+#heroes{display:flex;gap:6px}
+.hb{position:relative;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:2.5px solid var(--hc);background:#fff;font:italic 700 19px/1 "STIX Two Text",Georgia,serif;color:var(--hc);display:grid;place-items:center;overflow:hidden}
+.hb i{position:absolute;inset:0;background:conic-gradient(rgba(29,36,51,.55) var(--cd),transparent 0);pointer-events:none}
+.hb.rdy{box-shadow:0 0 0 3px rgba(43,147,72,.35);animation:hrd 1.4s infinite}
+@keyframes hrd{50%{box-shadow:0 0 0 6px rgba(43,147,72,.12)}}
+.hb.act{background:var(--hc);color:#fff}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.hrow .hb{width:40px;height:40px}
+.hrow b{display:block;font-size:15px}
+.hrow.lk{opacity:.5}
+/* palier / étoiles */
+.stars{font-size:42px;letter-spacing:6px;color:#e9a400;text-align:center;line-height:1}
+.stars .o{color:#d5dbe5}
 /* zoom */
 .zui{display:none!important;position:absolute;z-index:3;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zui button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font:600 22px/1 "IBM Plex Sans",system-ui,sans-serif;background:rgba(255,255,255,.92);box-shadow:0 2px 0 var(--line)}
@@ -379,6 +394,7 @@ html:not(.rot) .ap{min-width:280px}
   <div class="chip" id="cGold" title="Encre"><svg viewBox="0 0 24 24"><path fill="#1f5fd1" d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg><span id="gold">0</span></div>
   <div class="chip" title="Vague"><span class="lbl mut">Vague</span><span class="m lblm" style="display:none">n</span><span id="wave">0</span></div>
   <div class="chip" title="Axiomes gagnés pendant cette partie"><span class="m" style="color:var(--red);font-style:normal">∀</span><span id="shr">0</span></div>
+  <div id="heroes"></div>
   <span class="sp"></span>
   <button id="bSpeed" class="sm" title="Vitesse (touche V)">×1</button>
   <button id="bPause" class="sm" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
@@ -411,7 +427,7 @@ html:not(.rot) .ap{min-width:280px}
    <button class="mi" id="bLb">Classement</button>
    <div class="msub"><button class="mi" id="bBest">Bestiaire</button><button class="mi" id="bAch">Succès</button><button class="mi" id="bAcct">Compte</button><button class="mi" id="bOpt">Options</button></div>
   </nav>
-  <div class="mfoot"><span>Version 2.3</span><span id="mStats"></span><claude-share></claude-share></div>
+  <div class="mfoot"><span>Version 3.0</span><span id="mStats"></span><claude-share></claude-share></div>
  </div>
 </div>
 
@@ -457,7 +473,7 @@ html:not(.rot) .ap{min-width:280px}
 
 <div class="scr" id="city">
  <div class="chd"><button class="sm" id="cBack" aria-label="Retour au menu">← Menu</button><h2>La Cité</h2><span class="rk" id="cRank"></span>
-  <div class="res2"><span class="chip" title="Axiomes"><span class="m" style="color:var(--red)">∀</span><span id="cAx"></span></span><span class="chip" title="Craie"><span class="ck"></span><span id="cCr"></span></span><button class="sm" id="cConj">Conjectures</button></div></div>
+  <div class="res2"><span class="chip" title="Étoiles" id="cStC"><span style="color:#e9a400">★</span><span id="cSt"></span></span><span class="chip" title="Axiomes"><span class="m" style="color:var(--red)">∀</span><span id="cAx"></span></span><span class="chip" title="Craie"><span class="ck"></span><span id="cCr"></span></span><button class="sm" id="cConj">Conjectures</button></div></div>
  <div id="cwrap"><canvas id="ccv"></canvas><div id="chint"></div><div class="zui" id="cZ"><button id="cZi" aria-label="Zoomer">+</button><button id="cZo" aria-label="Dézoomer" hidden>−</button></div></div>
  <div id="bsh" hidden></div>
  <div class="cft"><button class="primary" id="cGo">Partir en expédition</button><button id="cDaily">Défi du jour</button></div>
@@ -505,6 +521,7 @@ html:not(.rot) .ap{min-width:280px}
  <h2>Options</h2>
  <button class="big" id="oSound"></button>
  <button class="big" id="oCalc"></button>
+ <button class="big" id="oVib"></button>
  <h3>Transférer ma progression</h3>
  <p class="small" style="margin:0">Copie ton code ici, colle-le sur l'autre appareil (iPhone, PC), puis appuie sur Importer.</p>
  <button id="bCopy">Copier mon code de sauvegarde</button>
@@ -534,6 +551,14 @@ html:not(.rot) .ap{min-width:280px}
  <div class="achhead"><b id="aPct"></b><div><span class="small" id="aCount"></span><div class="pb"><i id="aBar"></i></div></div></div>
  <div class="list" id="aList"></div>
  <button class="big" data-back>Retour</button>
+</div></div>
+
+<div class="scr dim" id="star"><div class="in">
+ <h2 id="stT">Palier atteint</h2>
+ <div class="stars" id="stS"></div>
+ <p class="lead" id="stM"></p>
+ <button class="primary big" id="bStHome">Rentrer à la Cité (+25 % d'axiomes)</button>
+ <button class="big" id="bStGo">Continuer la démonstration</button>
 </div></div>
 
 <div class="scr dim" id="pause"><div class="in">
@@ -680,12 +705,30 @@ const BLD={
  obs:{n:'Observatoire',s:'∞',col:'#0077b6',a:70,c:50,d:'Les astronomes y découvrent de nouvelles courbes à défendre.'},
  wall:{n:'Rempart des Limites',s:'lim',col:'#6c757d',a:40,c:40,d:'Plus il est haut, plus il faut de nombres pour faire tomber ta démonstration.'},
  carr:{n:'Carrière de craie',s:'✎',col:'#8d6e63',a:30,c:15,d:'Produit de la craie en continu, même quand tu ne joues pas. Touche-la pour récolter.'},
+ pan:{n:'Panthéon',s:'Ω',col:'#5a189a',a:80,c:60,d:'Les grands mathématiciens y siègent. Chacun t\'offre un pouvoir à déclencher pendant les expéditions.'},
  conc:{n:'Bureau des Concours',s:'§',col:'#c98a00',a:60,c:40,d:'Ouvre le défi du jour et les difficultés supérieures, et augmente la craie gagnée en expédition.'},
 };
-const BORD=['lib','geo','ana','comp','amphi','obs','wall','carr','conc'];
+const BORD=['lib','geo','ana','comp','amphi','pan','obs','wall','carr','conc'];
+const HEROES=[
+ {id:'gauss',n:'Carl Friedrich Gauss',sn:'Gauss',s:'Σ',col:'#1f5fd1',L:1,cd:45,d:L=>`Somme de Gauss : les dégâts de toutes tes tours sont doublés pendant ${4+L} s.`},
+ {id:'euler',n:'Leonhard Euler',sn:'Euler',s:'e',col:'#c1121f',L:2,cd:55,d:L=>`Identité d'Euler : tous les nombres à l'écran perdent ${20+4*L} % de leur valeur (10 % pour les boss).`},
+ {id:'noether',n:'Emmy Noether',sn:'Noether',s:'N',col:'#2b9348',L:3,cd:60,d:L=>`Symétrie de Noether : le temps s'arrête pour les nombres pendant ${(2+.5*L).toString().replace('.',',')} s.`},
+ {id:'rama',n:'Srinivasa Ramanujan',sn:'Ramanujan',s:'R',col:'#e85d04',L:4,cd:70,d:L=>`Intuition de Ramanujan : gagne ${20+5*L} encre par vague déjà jouée.`},
+];
+const heroCd=h=>h.cd*(bl('pan')>=5?.7:1);
+const LSTAR=[0,0,2,6,12,20];
+const STEPS=[10,20,30];
+const starsOf=(m,d)=>STEPS.filter(w=>(S.best[m+':'+d]||0)>=w).length;
+const totalStars=()=>MAPS.reduce((s,m)=>s+Object.keys(DIFFS).reduce((t,d)=>t+starsOf(m.id,d),0),0);
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const GIFT={geo:'c',wall:'c',comp:'c',ana:'ink',obs:'a',amphi:'a',conc:'a',pan:'a'};
+const giftMs=k=>3*3.6e6/Math.max(1,bl(k));
+const giftReady=k=>bl(k)>0&&GIFT[k]&&Date.now()-((S.gift||{})[k]||Date.now())>=giftMs(k);
+const giftVal=k=>{const L=bl(k),t=GIFT[k];return t==='c'?{c:8+6*L}:t==='a'?{a:3+2*L}:{ink:30*L}};
+function buzz(ms){if(S.opts.vib===false)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 const runs=()=>S.stats.runs||0;
-const REV={lib:()=>1,geo:()=>1,carr:()=>1,ana:()=>1,wall:()=>runs()>=1,amphi:()=>runs()>=1,obs:()=>runs()>=2||bl('lib')>=2,comp:()=>bl('lib')>=2,conc:()=>bl('lib')>=2};
-const REVH={wall:'Termine ta première expédition',amphi:'Termine ta première expédition',obs:'Termine deux expéditions ou monte la Bibliothèque au niveau 2',comp:'Monte la Bibliothèque au niveau 2',conc:'Monte la Bibliothèque au niveau 2'};
+const REV={pan:()=>bl('lib')>=2||runs()>=3,lib:()=>1,geo:()=>1,carr:()=>1,ana:()=>1,wall:()=>runs()>=1,amphi:()=>runs()>=1,obs:()=>runs()>=2||bl('lib')>=2,comp:()=>bl('lib')>=2,conc:()=>bl('lib')>=2};
+const REVH={pan:'Termine trois expéditions ou monte la Bibliothèque au niveau 2',wall:'Termine ta première expédition',amphi:'Termine ta première expédition',obs:'Termine deux expéditions ou monte la Bibliothèque au niveau 2',comp:'Monte la Bibliothèque au niveau 2',conc:'Monte la Bibliothèque au niveau 2'};
 const revealed=k=>bl(k)>0||REV[k]();
 const FEAT={conj:()=>runs()>=1,lb:()=>runs()>=1,ach:()=>runs()>=1,best:()=>bl('comp')>=1||Object.keys(S.comp).length>0,daily:()=>bl('conc')>=1,edit:()=>bl('obs')>=4,calc:()=>runs()>=1};
 const feat=k=>FEAT[k]();
@@ -703,17 +746,20 @@ function syncUnlocks(){S.towers=[];for(const b of['geo','ana'])for(const l in TU
 const nConj=()=>bl('lib')>=3?3:2;
 function cStock(){const L=bl('carr'),pr=CPROD[L],cap=pr*5;return Math.min(cap,(S.cs||0)+Math.max(0,Date.now()-(S.cT||Date.now()))/3.6e6*pr)}
 function cSettle(){S.cs=cStock();S.cT=Date.now()}
+const fmtDur=ms=>{const m=Math.round(ms/6e4);return m>=60?(m%60?Math.floor(m/60)+' h '+m%60+' min':m/60+' h'):m+' min'};
 function bInfo(k,L){const r=[];if(L<=0)return['Pas encore construit'];
- if(k==='lib'){r.push('Rang : '+RANKS[L-1]);r.push('Les autres bâtiments montent jusqu\'au niveau '+L);if(feat('conj'))r.push((L>=3?3:2)+' conjectures par jour, récompenses ×'+L);if(L>=2)r.push('Révèle la Salle des Compositions et le Bureau des Concours')}
+ if(k==='lib'){r.push('Rang : '+RANKS[L-1]);r.push('Les autres bâtiments montent jusqu\'au niveau '+L);if(feat('conj'))r.push((L>=3?3:2)+' conjectures par jour, récompenses ×'+L);if(L>=2)r.push('Révèle la Salle des Compositions, le Bureau des Concours et le Panthéon')}
+ else if(k==='pan'){const h=HEROES.filter(x=>L>=x.L).map(x=>x.sn);r.push('Héros : '+h.join(', '));if(L>=5)r.push('Pouvoirs rechargés 30 % plus vite')}
  else if(k==='geo'||k==='ana'){const t=[];for(const l in TUN[k])if(L>=+l)t.push(...TUN[k][l]);r.push('Fonctions : '+t.map(x=>TW[x].n).join(', '));r.push('Niveau max de ces tours en partie : '+(3+L))}
  else if(k==='comp'){const h=[];for(const l in HUN)if(L>=+l)h.push(...HUN[l]);r.push('Compositions : '+h.map(x=>HY[x].n+' ('+HY[x].f+')').join(', '));r.push('Niveau max des composées : '+(3+L));if(L>=5)r.push('+20 % de dégâts pour les composées')}
  else if(k==='amphi'){r.push('Théorèmes démontrables jusqu\'à '+L*20+' % de leur niveau maximum')}
  else if(k==='obs'){const m=['Sinusoïde'];for(const l in MUN)if(L>=+l)m.push(MAPS.find(x=>x.id===MUN[l]).n);r.push('Courbes : '+m.join(', '));if(L>=4)r.push('Courbe libre : tes propres fonctions');if(L>=5)r.push('+15 % d\'axiomes gagnés')}
  else if(k==='wall'){r.push('+'+2*L+' vies au départ de chaque expédition')}
- else if(k==='carr'){r.push(CPROD[L]+' craie par heure');r.push('Stock maximum : '+CPROD[L]*5+' craie')}
+ if(GIFT[k]&&k!=='lib'){const g=giftVal(k);r.push('Cadeau toutes les '+fmtDur(giftMs(k))+' : '+(g.c?'+'+g.c+' craie':g.a?'+'+g.a+' ∀':'+'+g.ink+' encre au départ de ta prochaine expédition'))}
+ if(k==='carr'){r.push(CPROD[L]+' craie par heure');r.push('Stock maximum : '+CPROD[L]*5+' craie')}
  else if(k==='conc'){r.push('Défi du jour et difficulté Prépa');if(L>=3)r.push('Difficulté Agrégation');r.push('+'+25*L+' % de craie gagnée en expédition')}
  return r}
-function bBlock(k){const L=bl(k);if(!revealed(k))return'hidden';if(k==='lib'?L>=5:L>=5)return'Niveau maximum atteint';if(k!=='lib'&&L+1>bl('lib'))return'Bibliothèque niveau '+(L+1)+' requise';const c=bCostL(k,L+1);if(S.shards<c.a||S.craie<c.c)return'need';return''}
+function bBlock(k){const L=bl(k);if(!revealed(k))return'hidden';if(k==='lib'&&L<5&&totalStars()<LSTAR[L+1])return'Il faut '+LSTAR[L+1]+' ★ (tu en as '+totalStars()+')';if(k==='lib'?L>=5:L>=5)return'Niveau maximum atteint';if(k!=='lib'&&L+1>bl('lib'))return'Bibliothèque niveau '+(L+1)+' requise';const c=bCostL(k,L+1);if(S.shards<c.a||S.craie<c.c)return'need';return''}
 function canUp(k){return bBlock(k)===''}
 /* conjectures du jour */
 function conjGen(){const d=today();if(S.q&&S.q.d===d)return S.q;let st=hashStr('conj'+d);const r=()=>{st=(st+0x6D2B79F5)|0;let t=Math.imul(st^st>>>15,1|st);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -730,7 +776,7 @@ function conjHTML(){const Q=conjGen(),w=cjRew(Q);return Q.l.map(q=>`<div class="
 
 /* ---------- sauvegarde ---------- */
 const KEY='asymptote-save-v2',RKEY='asymptote-run-v2';
-const defSave=()=>({v:2,rev:{lib:1,geo:1,carr:1,ana:1},shards:0,craie:60,b:{lib:1,geo:1,carr:1},cs:20,cT:Date.now(),q:null,towers:['affine','parab'],maps:['sinus'],up:{},ach:{},comp:{},best:{},stats:{kills:0,runs:0,earned:0,eq:0,calc:0,streak:0,conj:0},opts:{sound:true,calc:true,map:'sinus',diff:'lycee'},t:0});
+const defSave=()=>({v:2,gift:{},ink:0,rev:{lib:1,geo:1,carr:1,ana:1},shards:0,craie:60,b:{lib:1,geo:1,carr:1},cs:20,cT:Date.now(),q:null,towers:['affine','parab'],maps:['sinus'],up:{},ach:{},comp:{},best:{},stats:{kills:0,runs:0,earned:0,eq:0,calc:0,streak:0,conj:0},opts:{sound:true,calc:true,map:'sinus',diff:'lycee'},t:0});
 const merge=r=>{const d=defSave(),o=Object.assign(d,r,{b:Object.assign(d.b,r.b),stats:Object.assign(d.stats,r.stats),opts:Object.assign(d.opts,r.opts),comp:Object.assign({},r.comp),best:{}});for(const k in r.best||{}){const nk=k.includes(':')?k:k+':lycee';o.best[nk]=Math.max(o.best[nk]||0,r.best[k])}return o};
 const fixS=o=>{const sv=S;S=o;syncUnlocks();S=sv;return o};
 function loadS(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2)return merge(r)}catch(e){}return defSave()}
@@ -829,22 +875,25 @@ function cityLayout(){const r=BR($('#cwrap'));CY.w=r.width;CY.h=r.height;CC.widt
  const side=getComputedStyle($('.cft')).position==='absolute'?150:0,aw=r.width-side;CY.aw=aw;
  CY.z=CY.z||1;CY.sc0=Math.min(aw/CY.W,r.height/CY.H);CY.sc=CY.sc0*CY.z;const fx=CY.fx==null?CY.W/2:CY.fx,fy=CY.fy==null?CY.H/2:CY.fy;CY.ox=aw/2-fx*CY.sc;CY.oy=r.height/2-fy*CY.sc;cClamp();
  const cx=CY.W/2,cy=port?9.35:6.15,rx=port?3.4:6.3,ry=port?6.95:3.75;CY.bs=port?1.1:1.22;CY.nodes={lib:[cx,port?cy-1.5:cy+.15]};
- BORD.slice(1).forEach((k,i)=>{const a=-Math.PI/2+i*Math.PI/4;CY.nodes[k]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
- CY.edges=[];const R=BORD.slice(1);R.forEach((k,i)=>{CY.edges.push(['lib',k]);CY.edges.push([k,R[(i+1)%8]])});
+ const NO=BORD.length-1;BORD.slice(1).forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/NO;CY.nodes[k]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+ CY.edges=[];const R=BORD.slice(1);R.forEach((k,i)=>{CY.edges.push(['lib',k]);CY.edges.push([k,R[(i+1)%R.length]])});
  cityDeco();
  const nAg=Math.min(26,3+BORD.reduce((s,k)=>s+bl(k),0));const okE=CY.edges.map((x,i)=>i).filter(i=>revealed(CY.edges[i][0])&&revealed(CY.edges[i][1]));CY.ag=CY.ag.filter(a=>okE.includes(a.e));while(CY.ag.length<nAg)CY.ag.push({e:okE[Math.floor(Math.random()*okE.length)],t:Math.random(),d:Math.random()<.5?1:-1,sp:.05+Math.random()*.06,col:['#1f5fd1','#e85d04','#7b2cbf','#2b9348','#c1121f'][Math.floor(Math.random()*5)]});CY.ag.length=nAg}
-function cityOpen(){if(!S.rev){S.rev={};BORD.forEach(k=>{if(revealed(k))S.rev[k]=1})}const nw=BORD.filter(k=>revealed(k)&&!S.rev[k]);nw.forEach(k=>S.rev[k]=1);if(nw.length&&runs()>0){toast('Nouveau dans la Cité : '+nw.map(k=>BLD[k].n).join(', '));save()}if(feat('conj'))S.q=conjGen();CY.sel=CY.sel||null;cityHud();renderSheet();requestAnimationFrame(()=>{cityLayout();if(!CY.run){CY.run=true;CY.last=performance.now();requestAnimationFrame(cityLoop)}})}
-function cityHud(){$('#cAx').textContent=fmt(S.shards);$('#cCr').textContent=fmt(Math.floor(S.craie));$('#cRank').textContent=RANKS[bl('lib')-1];$('#cConj').hidden=!feat('conj');$('#cDaily').hidden=!feat('daily');if(feat('conj')){const Q=conjGen();$('#cConj').textContent='Conjectures '+Q.l.filter(q=>q.ok).length+'/'+Q.l.length}cityHint()}
+function cityOpen(){S.gift=S.gift||{};for(const k of BORD)if(GIFT[k]&&bl(k)&&!S.gift[k])S.gift[k]=Date.now()-giftMs(k);if(!S.rev){S.rev={};BORD.forEach(k=>{if(revealed(k))S.rev[k]=1})}const nw=BORD.filter(k=>revealed(k)&&!S.rev[k]);nw.forEach(k=>S.rev[k]=1);if(nw.length&&runs()>0){toast('Nouveau dans la Cité : '+nw.map(k=>BLD[k].n).join(', '));save()}if(feat('conj'))S.q=conjGen();CY.sel=CY.sel||null;cityHud();renderSheet();requestAnimationFrame(()=>{cityLayout();if(!CY.run){CY.run=true;CY.last=performance.now();requestAnimationFrame(cityLoop)}})}
+function cityHud(){$('#cAx').textContent=fmt(S.shards);$('#cSt').textContent=totalStars();$('#cStC').hidden=runs()<1;$('#cCr').textContent=fmt(Math.floor(S.craie));$('#cRank').textContent=RANKS[bl('lib')-1];$('#cConj').hidden=!feat('conj');$('#cDaily').hidden=!feat('daily');if(feat('conj')){const Q=conjGen();$('#cConj').textContent='Conjectures '+Q.l.filter(q=>q.ok).length+'/'+Q.l.length}cityHint()}
 function cityHint(){const h=$('#chint');let t='',go=false;const up=BORD.filter(canUp);
  if(runs()===0&&!up.length){t='Pars en <b>expédition</b> pour gagner tes premiers axiomes';go=true}
  else if(up.length)t='Touche la <b>flèche verte</b> : tu peux '+(bl(up[0])?'améliorer ':'construire ')+BLD[up[0]].n;
+ else if(BORD.some(giftReady))t='Touche les <b>bulles</b> au-dessus des bâtiments pour récolter leurs cadeaux';
  else if(bl('carr')&&cStock()>=25)t='Touche la <b>Carrière</b> pour récolter ta craie';
- else{let best=null;for(const k of BORD){if(bBlock(k)!=='need')continue;const c=bCostL(k,bl(k)+1),m=Math.max(0,c.a-S.shards);if(!best||m<best.m)best={k,m,c}}t=best?'Prochain chantier : '+BLD[best.k].n+(best.m?' (il te manque '+fmt(best.m)+' ∀)':' (il te manque de la craie)'):'Repars en <b>expédition</b>';go=true}
+ else{let best=null;for(const k of BORD){if(bBlock(k)!=='need')continue;const c=bCostL(k,bl(k)+1),m=Math.max(0,c.a-S.shards);if(!best||m<best.m)best={k,m,c}}const lb=bBlock('lib');if(!best&&lb.startsWith('Il faut'))t='Bibliothèque : '+lb.toLowerCase()+'. Atteins les vagues 10, 20, 30 sur tes courbes.';else t=best?'Prochain chantier : '+BLD[best.k].n+(best.m?' (il te manque '+fmt(best.m)+' ∀)':' (il te manque de la craie)'):'Repars en <b>expédition</b>';go=true}
  if(h.dataset.t!==t){h.innerHTML=t;h.dataset.t=t}$('#cGo').classList.toggle('pulse',go&&!CY.sel)}
 function cityLoop(now){if(curScr!=='city'){CY.run=false;return}const dt=Math.min(.05,(now-CY.last)/1000);CY.last=now;CY.t+=dt;
  for(const a of CY.ag){a.t+=a.d*a.sp*dt*3;if(a.t>1||a.t<0){const e=CY.edges[a.e],end=a.t>1?e[1]:e[0];const nx=CY.edges.map((x,i)=>[x,i]).filter(([x])=>(x[0]===end||x[1]===end)&&revealed(x[0])&&revealed(x[1]));const [ne,ni]=nx[Math.floor(Math.random()*nx.length)];a.e=ni;a.d=ne[0]===end?1:-1;a.t=a.d>0?0:1}}
  for(const p of CY.pa){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=3*dt;p.l-=dt}CY.pa=CY.pa.filter(p=>p.l>0);
  if(Math.floor(CY.t*2)!==Math.floor((CY.t-dt)*2))cityHud();
+ const hr=new Date().getHours();CY.night=hr>=20||hr<7;
+ const mo=new Date().getMonth();if(mo===11||mo<=1){if(!CY.snow){CY.snow=[];for(let i=0;i<70;i++)CY.snow.push({x:Math.random()*CY.W,y:Math.random()*CY.H,r:.03+Math.random()*.05,v:.25+Math.random()*.4,ph:Math.random()*6})}for(const f of CY.snow){f.y+=f.v*dt;f.x+=Math.sin(CY.t+f.ph)*.15*dt;if(f.y>CY.H+.2){f.y=-.2;f.x=Math.random()*CY.W}}}else CY.snow=null;
  drawCity();requestAnimationFrame(cityLoop)}
 const W2P=(x,y)=>[CY.ox+x*CY.sc,CY.oy+y*CY.sc];
 function cClamp(){const cl=(o,n,S)=>n*CY.sc<=S?(S-n*CY.sc)/2:Math.min(0,Math.max(S-n*CY.sc,o));CY.ox=cl(CY.ox,CY.W,CY.aw);CY.oy=cl(CY.oy,CY.H,CY.h);CY.fx=(CY.aw/2-CY.ox)/CY.sc;CY.fy=(CY.h/2-CY.oy)/CY.sc;$('#cZo').hidden=CY.z<=1.01;$('#cZi').hidden=CY.z>=2.99}
@@ -883,6 +932,8 @@ function drawCity(){const c=cc,sc=CY.sc;c.setTransform(dpr,0,0,dpr,0,0);c.clearR
   else{c.fillStyle='rgba(29,36,51,.08)';c.beginPath();c.ellipse(0,.05,k==='lib'?1.4:1.15,.3,0,0,7);c.fill()}
   let p=1;if(CY.an&&CY.an.k===k){p=Math.min(1,(performance.now()-CY.an.t)/900);if(p>=1)CY.an=null}
   c.scale(CY.bs,CY.bs);if(revealed(k))drawBld(c,k,bl(k),p);else{c.globalAlpha=.55;c.setLineDash([.08,.1]);c.strokeStyle='#8ea3c4';c.lineWidth=.04;c.beginPath();c.arc(0,-.5,.42,0,7);c.stroke();c.setLineDash([]);c.fillStyle='#8ea3c4';c.font='italic 600 .5px "STIX Two Text",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,-.48);c.globalAlpha=1}c.restore()}
+ if(CY.night){c.fillStyle='rgba(16,26,64,.22)';c.fillRect(-2,-2,CY.W+4,CY.H+4)}
+ if(CY.snow){c.fillStyle='#fff';c.strokeStyle='rgba(142,163,196,.7)';c.lineWidth=.015;for(const f of CY.snow){c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill();c.stroke()}}
  // particules
  for(const q of CY.pa){c.globalAlpha=Math.min(1,q.l*2);c.fillStyle=q.col;c.fillRect(q.x-.05,q.y-.05,.1,.1)}c.globalAlpha=1;
  // textes en pixels
@@ -893,13 +944,14 @@ function drawCity(){const c=cc,sc=CY.sc;c.setTransform(dpr,0,0,dpr,0,0);c.clearR
   c.fillStyle=CY.sel===k?'#fff':'#1d2433';c.fillText(t,px-(L?fs*.55:0),py+1);
   if(L){c.font=`700 ${fs*.85}px ${SF}`;c.fillStyle=CY.sel===k?'#fff':BLD[k].col;c.fillText('n'+L,px+w/2-fs*.95,py+1)}
   if(canUp(k)){const[bx,by]=W2P(x+(k==='lib'?1.25:1.05)*CY.bs,y-.35),r=Math.max(10,sc*.22)*(1+.08*Math.sin(CY.t*5));c.fillStyle='#2b9348';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(bx,by,r,0,7);c.fill();c.stroke();c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.moveTo(bx-r*.45,by+r*.15);c.lineTo(bx,by-r*.4);c.lineTo(bx+r*.45,by+r*.15);c.moveTo(bx,by-r*.4);c.lineTo(bx,by+r*.5);c.stroke()}
+  if(giftReady(k)){const g=giftVal(k),lab=g.c?'✎':g.a?'∀':'💧',[bx,by]=W2P(x+.85*CY.bs,y-1.95*CY.bs-.12*Math.sin(CY.t*3+x)),rr=Math.max(12,sc*.26);c.fillStyle='#fff';c.strokeStyle=BLD[k].col;c.lineWidth=2.5;c.beginPath();c.arc(bx,by,rr,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(bx-4,by+rr-1);c.lineTo(bx,by+rr+6);c.lineTo(bx+4,by+rr-1);c.fillStyle=BLD[k].col;c.fill();c.font=`700 ${rr*1.05}px ${g.a?MF:SF}`;c.fillStyle=BLD[k].col;c.fillText(g.ink?'+':lab,bx,by+1)}
   if(k==='carr'&&L){const st=Math.floor(cStock());if(st>=1){const[bx,by]=W2P(x-.9*CY.bs,y-1.9*CY.bs-.12*Math.sin(CY.t*3));c.font=`700 ${fs}px ${SF}`;const tw=c.measureText('+'+st).width+16;c.fillStyle='#fff';c.strokeStyle='#8d6e63';c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(bx-tw/2,by-fs,tw,fs*2,8):c.rect(bx-tw/2,by-fs,tw,fs*2);c.fill();c.stroke();c.fillStyle='#8d6e63';c.fillText('+'+st,bx,by+1)}}}
  if(CY.an&&CY.an.k){const[x,y]=CY.nodes[CY.an.k],[px,py]=W2P(x,y-2.6*CY.bs),p=(performance.now()-CY.an.t)/900;c.globalAlpha=Math.max(0,1-p*.8);c.font=`italic 700 ${Math.max(16,sc*.45)}px ${MF}`;c.fillStyle='#2b9348';c.fillText(bl(CY.an.k)===1?'Construit !':'Niveau '+bl(CY.an.k)+' !',px,py-p*sc*.5);c.globalAlpha=1}
- const[lx,ly]=W2P(.3,.3);c.textAlign='left';c.font=`italic 500 ${Math.max(11,sc*.24)}px ${MF}`;c.fillStyle='#8ea3c4';c.fillText('Plan de la Cité : graphe roue W₉',lx,ly)}
+ const[lx,ly]=W2P(.3,.3);c.textAlign='left';c.font=`italic 500 ${Math.max(11,sc*.24)}px ${MF}`;c.fillStyle='#8ea3c4';c.fillText('Plan de la Cité : graphe roue W₁₀',lx,ly)}
 /* dessins des bâtiments (unités du monde, origine au sol) */
 const INK='#1d2433';
 function bx(c,x,y,w,h,f){c.fillStyle=f||'#fff';c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h)}
-function wn(c,x0,y0,w,h,nx,ny,col){c.fillStyle=col;const ww=w/nx,hh=h/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)c.fillRect(x0+i*ww+ww*.25,y0+j*hh+hh*.22,ww*.5,hh*.56)}
+function wn(c,x0,y0,w,h,nx,ny,col){c.fillStyle=CY.night?'#ffd166':col;const ww=w/nx,hh=h/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)c.fillRect(x0+i*ww+ww*.25,y0+j*hh+hh*.22,ww*.5,hh*.56)}
 function drawBld(c,k,L,p){c.lineWidth=.045;c.strokeStyle=INK;c.lineJoin='round';const col=BLD[k].col,t=CY.t;
  if(L===0){c.setLineDash([.12,.1]);c.strokeStyle='#8ea3c4';c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.rect(-1,-1.1,2,1.1);c.fill();c.stroke();c.setLineDash([]);
   c.strokeStyle=col;c.lineWidth=.07;c.beginPath();c.arc(0,-.55,.3,0,7);c.stroke();c.beginPath();c.moveTo(-.16,-.55);c.lineTo(.16,-.55);c.moveTo(0,-.71);c.lineTo(0,-.39);c.stroke();return}
@@ -942,6 +994,11 @@ function drawBld(c,k,L,p){c.lineWidth=.045;c.strokeStyle=INK;c.lineJoin='round';
   const top=-(rows)*.26;c.strokeStyle=INK;c.beginPath();c.moveTo(.95,0);c.lineTo(.95,top-.8);c.lineTo(.2,top-.8);c.stroke();const sw=.12*Math.sin(t*1.5);c.beginPath();c.moveTo(.3,top-.8);c.lineTo(.3+sw,top-.35);c.stroke();bx(c,.3+sw-.12,top-.35,.24,.16,'#fff');
   const st=cStock(),cap=CPROD[L]*5||1;bx(c,-.9,.12,1.8,.1,'#fff');c.fillStyle=BLD.carr.col;c.fillRect(-.9,.12,1.8*st/cap,.1);
   break}
+ case 'pan':{const h=.45+.1*L,n=3+L;bx(c,-1.05,-.16,2.1,.16);for(let i=0;i<n;i++){const x=-.85+i*(1.7/(n-1));bx(c,x-.06,-.16-h,.12,h)}bx(c,-1,-.16-h-.14,2,.14,'#efe4f7');
+  c.fillStyle='#fff';c.beginPath();c.arc(0,-.3-h,.75,Math.PI,0);c.closePath();c.fill();c.stroke();c.fillStyle=col;c.beginPath();c.arc(0,-.3-h-.75,.09,0,7);c.fill();
+  c.fillStyle=col;c.font='italic 600 .4px "STIX Two Text",Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText('Ω',0,-.3-h-.3);
+  if(L>=3){c.strokeStyle='#c98a00';c.lineWidth=.03;for(let i=0;i<3;i++){const a=Math.PI*(1.15+.35*i);c.beginPath();c.arc(Math.cos(a)*.95,-.3-h+Math.sin(a)*.95,.05+.02*Math.sin(t*3+i),0,7);c.stroke()}c.strokeStyle=INK;c.lineWidth=.045}
+  break}
  case 'conc':{const h=.7+.2*L;bx(c,-.8,-h,1.6,h);wn(c,-.8,-h+.5,1.6,h-.5,4,Math.max(1,L-1),'#fbe7b0');c.fillStyle='#fff';c.beginPath();c.moveTo(-.9,-h);c.lineTo(0,-h-.45);c.lineTo(.9,-h);c.closePath();c.fill();c.stroke();
   const d=new Date(),cy=-h+.3;c.fillStyle='#fff';c.beginPath();c.arc(0,cy,.22,0,7);c.fill();c.stroke();c.lineWidth=.035;const hr=(d.getHours()%12+d.getMinutes()/60)/12*Math.PI*2,mn=d.getMinutes()/60*Math.PI*2;c.beginPath();c.moveTo(0,cy);c.lineTo(Math.sin(hr)*.12,cy-Math.cos(hr)*.12);c.moveTo(0,cy);c.lineTo(Math.sin(mn)*.18,cy-Math.cos(mn)*.18);c.stroke();
   bx(c,-.18,-.4,.36,.4,'#fff');
@@ -949,11 +1006,13 @@ function drawBld(c,k,L,p){c.lineWidth=.045;c.strokeStyle=INK;c.lineJoin='round';
  if(p<1)c.restore()}
 function cityHit(ev){const r=BR(CC),e=EP(ev),x=(e[0]-r.left-CY.ox)/CY.sc,y=(e[1]-r.top-CY.oy)/CY.sc;
  const ord=BORD.slice().sort((a,b)=>CY.nodes[b][1]-CY.nodes[a][1]);for(const k of ord){const[bx0,by0,w,h]=bRect(k);if(x>=bx0&&x<=bx0+w&&y>=by0&&y<=by0+h)return k}return null}
-zoomCtl(CC,{z:()=>CY.z||1,zoomAt:cZoomAt,pan:cPan,tap:ev=>{const k=cityHit(ev);CY.sel=k;if(k&&!revealed(k)){CY.sel=k}if(k==='carr'&&bl('carr'))collect(false);renderSheet();cityLayout()}});
+zoomCtl(CC,{z:()=>CY.z||1,zoomAt:cZoomAt,pan:cPan,tap:ev=>{const k=cityHit(ev);CY.sel=k;if(k&&giftReady(k))openGift(k);if(k==='carr'&&bl('carr'))collect(false);renderSheet();cityLayout()}});
 $('#cZi').onclick=()=>cZoomAt(CY.aw/2,CY.h/2,1.5);$('#cZo').onclick=()=>cZoomAt(CY.aw/2,CY.h/2,1/1.5);
+function openGift(k){const g=giftVal(k);S.gift[k]=Date.now();let t='';if(g.c){S.craie+=g.c;t='+'+g.c+' craie'}else if(g.a){S.shards+=g.a;t='+'+g.a+' ∀'}else{S.ink=Math.min(150*bl('ana'),(S.ink||0)+g.ink);t='+'+g.ink+' encre pour ta prochaine expédition'}
+ const[x,y]=CY.nodes[k];for(let i=0;i<16;i++)CY.pa.push({x:x+(Math.random()-.5),y:y-1.6,vx:(Math.random()-.5)*2.5,vy:-2-Math.random()*2,l:.9,col:BLD[k].col});toast(BLD[k].n+' : '+t);snd('good');buzz(15);save();cityHud()}
 function collect(silent){const st=Math.floor(cStock());if(st<1){if(!silent)return;return}S.cs=cStock()-st;S.cT=Date.now();S.craie+=st;save();cityHud();const[x,y]=CY.nodes.carr;for(let i=0;i<14;i++)CY.pa.push({x:x+(Math.random()-.5),y:y-1,vx:(Math.random()-.5)*2,vy:-2-Math.random()*2,l:.8,col:'#bfa89e'});toast('+'+st+' craie récoltée');snd('good')}
 function buildUp(k){if(!canUp(k))return;const L=bl(k),c=bCostL(k,L+1);if(k==='carr'&&L)cSettle();if(k==='carr'&&!L){S.cs=0;S.cT=Date.now()}
- S.shards-=c.a;S.craie-=c.c;S.b[k]=L+1;syncUnlocks();CY.an={k,t:performance.now()};const[x,y]=CY.nodes[k];for(let i=0;i<34;i++)CY.pa.push({x:x+(Math.random()-.5)*2,y:y-Math.random()*2,vx:(Math.random()-.5)*3,vy:-1-Math.random()*3,l:1+Math.random()*.5,col:[BLD[k].col,'#e9a400','#2b9348'][i%3]});
+ S.shards-=c.a;S.craie-=c.c;S.b[k]=L+1;S.gift=S.gift||{};if(L===0&&GIFT[k])S.gift[k]=Date.now();syncUnlocks();buzz(30);CY.an={k,t:performance.now()};const[x,y]=CY.nodes[k];for(let i=0;i<34;i++)CY.pa.push({x:x+(Math.random()-.5)*2,y:y-Math.random()*2,vx:(Math.random()-.5)*3,vy:-1-Math.random()*3,l:1+Math.random()*.5,col:[BLD[k].col,'#e9a400','#2b9348'][i%3]});
  snd('up');checkAch();save();cityHud();renderSheet();cityLayout()}
 function renderSheet(){const sh=$('#bsh'),k=CY.sel;const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches;
  if(!k){if((pc||CY.conj)&&!feat('conj')){sh.hidden=!pc;sh.innerHTML=`<div class="bh"><span class="bic" style="color:#1d3557">π</span><b>Bienvenue dans ta Cité<small>${RANKS[bl('lib')-1]}</small></b></div><p>Tes bâtiments débloquent tes fonctions et tes bonus. Pars en expédition pour gagner des axiomes et de la craie, puis reviens construire.</p><p>Touche un bâtiment pour voir ce qu'il fait.</p>`;return}if(pc||CY.conj){sh.hidden=false;sh.innerHTML=`<div class="bh"><span class="bic" style="color:#1d3557">?</span><b>Conjectures du jour<small>Démontre-les en expédition. Nouvelles conjectures chaque jour à minuit.</small></b>${pc?'':'<button class="sm" data-x="close" aria-label="Fermer">✕</button>'}</div>${conjHTML()}<p>Touche un bâtiment pour le construire ou l'améliorer. Le rang de la Cité monte avec la Bibliothèque.</p>`}else{sh.hidden=true;sh.innerHTML=''}return}
@@ -968,6 +1027,8 @@ function renderSheet(){const sh=$('#bsh'),k=CY.sel;const pc=matchMedia('(min-wid
  ${max?'<p><b>Niveau maximum atteint.</b></p>':`<div class="nx"><h4>${L?'Au niveau '+(L+1):'Une fois construit'}</h4><ul>${(nxt.length?nxt:bInfo(k,L+1)).map(x=>`<li>${x}</li>`).join('')}</ul></div>
  <div class="cost"><span class="${S.shards<nx.a?'no':''}"><span style="color:var(--red)">∀</span> ${fmt(nx.a)}</span><span class="${S.craie<nx.c?'no':''}">${fmt(nx.c)} craie</span></div>
  <button class="primary big" data-x="up" ${bk?'disabled':''}>${bk&&bk!=='need'?bk:(L?'Améliorer au niveau '+(L+1):'Construire')}</button>`}
+ ${k==='lib'?`<p>Étoiles : <b>${totalStars()} ★</b>. Gagne-les en atteignant les vagues 10, 20 et 30 sur chaque courbe et dans chaque difficulté.</p>`:''}
+ ${k==='pan'?'<h4 style="margin:4px 0 0">Héros</h4><div class="hlist">'+HEROES.map(h=>`<div class="hrow${L>=h.L?'':' lk'}"><span class="hb" style="--hc:${h.col}">${h.s}</span><div><b>${h.n}</b>${L>=h.L?h.d(L):'Rejoint le Panthéon au niveau '+h.L}</div></div>`).join('')+'</div>':''}
  ${k==='lib'&&feat('conj')?'<h4 style="margin:4px 0 0">Conjectures du jour</h4>'+conjHTML():''}
  ${acts?`<div class="acts">${acts}</div>`:''}`}
 $('#bsh').addEventListener('click',ev=>{const b=ev.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
@@ -1126,12 +1187,12 @@ function newGame(mapId,R,diff,o={}){
  const cum=[0],dir=[];for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1],l=Math.hypot(dx,dy)||1e-6;cum.push(cum[i-1]+l);dir.push([dx/l,dy/l])}
  const df=o.daily?'prepa':R?(R.diff||'lycee'):(diff||S.opts.diff||'lycee');G=null;const lives=DIFFS[df].lives+(o.daily?0:3*lv('life')+2*bl('wall'));
  G={diff:df,newAch:[],map:M,port,cols,rows,P,cum,dir,L:cum[cum.length-1],towers:[],en:[],pr:[],fx:[],pa:[],tx:[],gold:130+(o.daily?0:25*lv('gold')),lives,maxLives:lives,wave:0,done:0,next:null,daily:o.daily||null,custom:o.custom||null,allowed:DD?DD.towers:null,rs:DD?DD.seed|0:null,fermat:0,queue:[],spT:0,state:'build',timer:0,speed:1,sh:0,kills:0,eq:0,lost:0,maxT:0,sel:null,place:null,comp:null,hover:null,shake:0,flash:0,time:0,pending:0,quiz:null,qT:20,streak:0,bestStreak:0,buffT:0,visT:0,seen:{}};
- G.next=genWave(1);
+ G.next=genWave(1);G.hc={};G.gaussT=0;G.freezeT=0;if(!G.daily&&S.ink&&!R){G.gold+=S.ink;toast('+'+S.ink+' encre offerte par le Laboratoire');S.ink=0;save()}
  if(R){if(R.rs!=null)G.rs=R.rs;Object.assign(G,{gold:R.gold,lives:R.lives,maxLives:R.maxLives,wave:R.wave,done:R.done,sh:R.sh,kills:R.kills,eq:R.eq,lost:R.lost,maxT:R.maxT,next:R.next,seen:R.seen||{},fermat:R.fermat||0});
   for(const o of R.towers)G.towers.push(mkTower(o.k,o.x,o.y,o));
   if(G.wave>0)G.timer=15}
  if(!o.daily&&!o.custom){S.opts.map=M.id;S.opts.diff=df}
- closeScreens();layout();buildBar();deselect();hideQuiz();updHUD(true);
+ closeScreens();layout();buildBar();buildHeroes();askWake();deselect();hideQuiz();updHUD(true);
  if(!R)toast(o.daily?'Défi du jour : '+DD.towers.map(k=>TW[k].n).join(', ')+' imposées':'Pose des fonctions à côté de la courbe, puis lance la vague')}
 function mkTower(k,x,y,o={}){const d=DEF(k),par={};if(d.par)for(const p in d.par)par[p]=d.par[p][2];if(o.par)Object.assign(par,o.par);
  return{k,l:o.l||1,x,y,a:-Math.PI/2,cd:0,m:o.m!=null?o.m:(BEH(k)==='dirac'?2:0),inv:o.inv||0,fresh:!!o.fresh,heat:0,tg:null,charge:0,n:o.n||0,par,br:0,bd:0,id:++uid}}
@@ -1157,7 +1218,7 @@ function spawn(k,w,d=0,f=1){const df=EN[k],D=DIFFS[G.diff],hp=df.hp*hpMul(w)*f*D
  if(df.final){e.eqs=[genEq(50),genEq(60),{q:'xⁿ + yⁿ = zⁿ avec n ≥ 3 : combien de solutions en entiers > 0 ?',a:0,ch:[1,0,3,'une infinité']}];e.eqI=0;e.eq=e.eqs[0];e.escT=4;toast('« J\'ai trouvé une merveilleuse démonstration, mais la marge est trop étroite pour la contenir. »')}
  else if(df.boss)e.eq=genEq(w);G.en.push(e);return e}
 function hit(e,dm,o={}){
- if(e.dead)return;let ar=e.ar,d=dm;
+ if(e.dead)return;let ar=e.ar,d=dm*(G.gaussT>0?2:1);
  if(o.beam)d*=1-Math.min(.6,ar*.03);
  else{if(o.pierce)ar=0;else if(o.half)ar/=2;if(Math.random()<lv('crit')*.03){d*=2;if(Math.random()<.3)addTx(e.x,e.y-.45,'×2','#e63946')}d=Math.max(d*.2,d-ar)}
  e.hp-=d;e.hit=.08;if(e.hp<=0)kill(e)}
@@ -1168,16 +1229,20 @@ function kill(e){
  if(G.tx.length<50)addTx(e.x,e.y-.2,'0','#2b9348',.6);
  if(e.df.split)for(let i=0;i<3;i++)spawn('eps',G.wave,Math.max(0,e.d-.25*i),2);
  if(e.df.final){G.fermat=(G.fermat||0)+1;G.sh+=40;addTx(e.x,e.y-1.1,'Dernier théorème de Fermat démontré !','#5a189a',2.4);snd('comp');setTimeout(checkAch,0)}
- if(e.df.boss){G.sh+=5+3*Math.floor(G.wave/10);G.shake=.5;addTx(e.x,e.y-.7,'Équation éliminée','#c1121f',1.6);if(G.quiz&&G.quiz.e===e)hideQuiz()}
+ if(e.df.boss){buzz(30);G.sh+=5+3*Math.floor(G.wave/10);G.shake=.5;addTx(e.x,e.y-.7,'Équation éliminée','#c1121f',1.6);if(G.quiz&&G.quiz.e===e)hideQuiz()}
  snd('kill')}
-function leak(e){e.dead=true;G.lives-=e.df.lv;G.lost+=e.df.lv;G.shake=Math.max(G.shake,.25);G.flash=.35;snd('leak');const c=$('#cLives');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');if(e.df.boss&&G.quiz&&G.quiz.e===e)hideQuiz();if(G.lives<=0){G.lives=0;endRun(false)}}
+function leak(e){buzz(35);e.dead=true;G.lives-=e.df.lv;G.lost+=e.df.lv;G.shake=Math.max(G.shake,.25);G.flash=.35;snd('leak');const c=$('#cLives');c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');if(e.df.boss&&G.quiz&&G.quiz.e===e)hideQuiz();if(G.lives<=0){G.lives=0;endRun(false)}}
 function reward(w){
  G.done=Math.max(G.done,w);
  let g=12+3*w;const il=lv('int'),intr=il?Math.min(Math.floor(G.gold*.02*il),40*il):0;g+=intr;
  for(const t of G.towers){if(t.k==='serie'||t.k==='arith'){const v=stat(t).gold;g+=v;addTx(t.x,t.y-.5,'+'+v,'#9a7b00',1.2)}t.n=(t.n||0)+1}
  G.gold+=g;G.sh+=1+Math.floor(w/4);
  addTx(G.cols/2,G.rows/2,'Vague '+w+' repoussée  +'+g+' encre','#2b9348',1.6);snd('coin');checkAch()}
-function waveDone(){reward(G.pending);G.pending=0;G.state='build';G.timer=15;saveRun();updHUD(true)}
+function waveDone(){reward(G.pending);G.pending=0;G.state='build';G.timer=15;saveRun();updHUD(true);
+ if(!G.daily&&!G.custom&&STEPS.includes(G.done)&&G.done>(S.best[bkey()]||0)){const n=STEPS.indexOf(G.done)+1;G.newStar=n;
+  $('#stT').textContent='Palier atteint : vague '+G.done;$('#stS').innerHTML='★'.repeat(n)+'<span class="o">'+'★'.repeat(3-n)+'</span>';
+  $('#stM').textContent=`${G.map.n}, ${DIFFS[G.diff].n} : ${n} étoile${n>1?'s':''} sur 3. Tu peux rentrer maintenant avec un bonus de 25 % d'axiomes, ou continuer pour viser ${n<3?'la vague '+STEPS[n]:'le record'}.`;
+  snd('comp');buzz([20,40,20]);show('star')}}
 function pick(t,r){let best=null,bv=-Infinity;const r2=r*r;
  for(const e of G.en){if(e.dead||!e.vis)continue;const dx=e.x-t.x,dy=e.y-t.y,dd=dx*dx+dy*dy;if(dd>r2)continue;
   const v=t.m===0?e.d:t.m===1?-e.d:t.m===2?e.hp:-dd;if(v>bv){bv=v;best=e}}return best}
@@ -1195,7 +1260,7 @@ function fire(t,e,s){
  case 'dirac':{hit(e,s.dm,{pierce:1});G.fx.push({k:'spike',x:e.x,y:e.y,l:.35,m:.35,col:DEF(t.k).col});
   if(DEF(t.k).splash){for(const o of G.en)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<DEF(t.k).splash)hit(o,s.dm*.4,{pierce:1});G.fx.push({k:'step',x:e.x,y:e.y,r:DEF(t.k).splash,l:.35,m:.35,col:DEF(t.k).col})}snd('shot');break}}}
 function update(dt){
- G.time+=dt;
+ G.time+=dt;if(G.gaussT>0)G.gaussT-=dt;if(G.freezeT>0)G.freezeT-=dt;for(const k in G.hc)if(G.hc[k]>0)G.hc[k]-=dt;
  if(G.state==='build'&&G.wave>0){G.timer-=dt;if(G.timer<=0)launch()}
  if(G.queue.length){G.spT-=dt;while(G.queue.length&&G.spT<=0){const q=G.queue.shift();spawn(q.t,q.w);G.spT+=q.gap}}
  G.buffT-=dt;if(G.buffT<=0){G.buffT=.4;for(const t of G.towers){t.br=0;t.bd=0}for(const b of G.towers){const k=BEH(b.k);if(k!=='deriv'&&k!=='buff')continue;const s=stat(b);for(const t of G.towers){if(t===b)continue;if((t.x-b.x)**2+(t.y-b.y)**2>s.r*s.r)continue;if(k==='deriv')t.br=Math.max(t.br,s.buff);else t.bd=Math.max(t.bd,s.dbuf)}}}
@@ -1203,7 +1268,7 @@ function update(dt){
  const auras=G.towers.filter(t=>BEH(t.k)==='log').map(t=>[t,stat(t)]);
  for(const e of G.en){if(e.dead)continue;
   if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slow=0}
-  e.hit-=dt;let sp=e.sp*(e.slowT>0?1-e.slow:1);if(e.df.asym){sp*=1-.65*e.d/G.L;e.hp=Math.min(e.max,e.hp+e.max*.015*dt)}
+  e.hit-=dt;let sp=G.freezeT>0?0:e.sp*(e.slowT>0?1-e.slow:1);if(e.df.asym){sp*=1-.65*e.d/G.L;e.hp=Math.min(e.max,e.hp+e.max*.015*dt)}
   e.d+=sp*dt;
   if(e.d>=G.L){leak(e);if(G.state==='over')return;continue}
   const p=posAt(e.d);e.x=p[0];e.y=p[1];e.dx=p[2];e.dy=p[3];
@@ -1251,18 +1316,18 @@ function achPop(a){const box=$('#apop'),d=document.createElement('div');d.classN
 function achRow(a,c){const done=S.ach[a.id],v=achP(a,c),pct=done?100:Math.round(v/a.g*100);return`<div class="it"><span class="medal${done?' g':''}">${a.s}</span><div><b>${a.n}</b><small>${a.d}</small>${done?'':`<div class="pb"><i style="width:${pct}%"></i></div><div class="pt">${fmt(v)} / ${fmt(a.g)}</div>`}</div><span class="ax" style="font-size:16px;${done?'opacity:.5':''}">${done?'✓':AX(a.r)}</span></div>`}
 function endRun(abandon){
  if(!G||G.state==='over')return;G.state='over';hideQuiz();
- const gain=Math.round(G.sh*axMul()),cGain=Math.round(G.done*3*(1+.25*bl('conc')))+40*(G.fermat||0);
+ const gain=Math.round(G.sh*axMul()*(abandon==='retreat'?1.25:1)),cGain=Math.round(G.done*3*(1+.25*bl('conc')))+40*(G.fermat||0);
  S.shards+=gain;S.craie+=cGain;S.stats.earned+=gain;S.stats.kills+=G.kills;S.stats.eq+=G.eq;S.stats.runs++;S.stats.streak=Math.max(S.stats.streak,G.bestStreak);
  S.stats.fermat=(S.stats.fermat||0)+(G.fermat||0);if(G.daily&&G.done>0){S.stats.days=S.stats.days||{};S.stats.days[G.daily]=1}
  const bk=bkey(),prev=S.best[bk]||0,rec=G.done>prev;if(rec)S.best[bk]=G.done;const cjD=feat('conj')&&S.q?conjRun():[];checkAch();
  $('#oLb').textContent='';if(!G.custom&&G.done>0)submitScore(G.daily?'daily:'+G.daily:G.map.id+':'+G.diff,G.done,G.kills);
  clearRun();save();snd('over');
- $('#oT').textContent=abandon?'Démonstration interrompue':'CQFD brisé';
- $('#oRes').innerHTML=`<div><span>Vagues repoussées</span><b class="${rec?'rec':''}">${G.done}</b></div><div><span>Axiomes gagnés</span><b style="color:var(--red)">+${fmt(gain)}</b></div><div><span>Craie gagnée</span><b>+${fmt(cGain)}</b></div><div><span>Nombres ramenés à 0</span><b>${fmt(G.kills)}</b></div><div><span>Record ${G.daily?'défi du jour':G.custom?'courbe libre':G.map.n+', '+DIFFS[G.diff].n}</span><b>${fmt(S.best[bk]||0)}</b></div>`;
+ $('#oT').textContent=abandon==='retreat'?'CQFD : démonstration validée':abandon?'Démonstration interrompue':'CQFD brisé';
+ $('#oRes').innerHTML=`<div><span>Vagues repoussées</span><b class="${rec?'rec':''}">${G.done}</b></div><div><span>Axiomes gagnés</span><b style="color:var(--red)">+${fmt(gain)}</b></div><div><span>Craie gagnée</span><b>+${fmt(cGain)}</b></div>${!G.daily&&!G.custom?`<div><span>Étoiles ${G.map.n}, ${DIFFS[G.diff].n}</span><b style="color:#e9a400">${starStr(starsOf(G.map.id,G.diff))}</b></div>`:''}<div><span>Nombres ramenés à 0</span><b>${fmt(G.kills)}</b></div><div><span>Record ${G.daily?'défi du jour':G.custom?'courbe libre':G.map.n+', '+DIFFS[G.diff].n}</span><b>${fmt(S.best[bk]||0)}</b></div>`;
  $('#oAch').innerHTML=(cjD.length?'<h3>Conjectures démontrées</h3>'+cjD.map(x=>`<div class="cj ok"><b>${x}</b></div>`).join(''):'')+(G.newAch.length?'<h3>Succès débloqués pendant la partie</h3>'+G.newAch.map(a=>achRow(a,achCtx())).join(''):'');
  const nb=cheapestGoal();
  $('#oMsg').textContent=(rec&&prev?'Nouveau record ! ':'')+`Tu as ${fmt(S.shards)} axiomes et ${fmt(S.craie)} craie.`+(nb?' '+nb:'');
- setTimeout(()=>show('over'),abandon?0:900)}
+ releaseWake();setTimeout(()=>show('over'),abandon?0:900)}
 function cheapestGoal(){const ok=BORD.filter(canUp);if(ok.length)return`Tu peux ${bl(ok[0])?'améliorer':'construire'} : ${ok.map(k=>BLD[k].n).join(', ')}.`;
  let best=null;for(const k of BORD){const b=bBlock(k);if(b!=='need')continue;const c=bCostL(k,bl(k)+1),m=Math.max(0,c.a-S.shards)+Math.max(0,c.c-S.craie);if(!best||m<best.m)best={k,c,m}}
  if(!best)return'';const c=best.c;return`Prochain chantier : ${BLD[best.k].n} (${fmt(c.a)} ∀ et ${fmt(c.c)} craie).`}
@@ -1368,6 +1433,7 @@ function draw(){
  if(G.comp){ranged(c,G.comp.x,G.comp.y,2.2,'#1f5fd1');for(const t of compPartners(G.comp))circ(c,t.x,t.y,.52+.04*Math.sin(tm*6),null,'#2b9348',.06)}
  for(const t of G.towers){const b=BEH(t.k);if(b==='log'){const s=stat(t);c.globalAlpha=.5+.1*Math.sin(tm*2);ranged(c,t.x,t.y,s.r,DEF(t.k).col);c.globalAlpha=1}}
  for(const t of G.towers)if(BEH(t.k)==='exp'&&t.tg&&!t.tg.dead){const e=t.tg,col=DEF(t.k).col;c.strokeStyle=col;c.globalAlpha=.35;c.lineWidth=.06+.02*Math.min(t.mult||1,12);c.beginPath();c.moveTo(t.x,t.y);c.lineTo(e.x,e.y);c.stroke();c.globalAlpha=1;c.lineWidth=.03;c.stroke()}
+ if(G.freezeT>0){c.fillStyle='rgba(43,147,72,.07)';c.fillRect(0,0,G.cols,G.rows)}if(G.gaussT>0){c.strokeStyle='rgba(31,95,209,.35)';c.lineWidth=.08;c.strokeRect(.04,.04,G.cols-.08,G.rows-.08)}
  for(const t of G.towers)drawTower(c,t,tm);
  for(const e of G.en)drawEnemy(c,e,tm);
  drawBase(c,last[0],last[1],tm);
@@ -1432,7 +1498,7 @@ function updCard(){const t=G.sel;if(!t||!$('#cUp'))return;const mx=t.l>=maxLvl(t
  $('#cSell').textContent='Effacer : +'+fmt(t.fresh?t.inv:Math.floor(t.inv*.7))}
 function select(t){G.sel=t;G.place=null;G.comp=null;updBar();buildCard()}
 function deselect(){if(!G)return;G.sel=null;G.place=null;G.comp=null;$('#card').hidden=true;$('#panel').classList.remove('hascard');updBar()}
-function build(k,x,y){const c=bCost(k);G.gold-=c;const t=mkTower(k,x,y,{inv:c,fresh:true});G.towers.push(t);G.maxT=Math.max(G.maxT,G.towers.length);burst(x,y,TW[k].col,12,1.5);G.fx.push({k:'ring',x,y,r0:.2,r1:Math.max(.6,stat(t).r||.6),l:.45,m:.45,col:TW[k].col});snd('build');updHUD(true);return t}
+function build(k,x,y){buzz(12);const c=bCost(k);G.gold-=c;const t=mkTower(k,x,y,{inv:c,fresh:true});G.towers.push(t);G.maxT=Math.max(G.maxT,G.towers.length);burst(x,y,TW[k].col,12,1.5);G.fx.push({k:'ring',x,y,r0:.2,r1:Math.max(.6,stat(t).r||.6),l:.45,m:.45,col:TW[k].col});snd('build');updHUD(true);return t}
 function upgrade(){const t=G&&G.sel;if(!t||t.l>=maxLvl(t.k))return;const c=uCost(t);if(G.gold<c){toast('Pas assez d\'encre');return}G.gold-=c;t.inv+=c;t.l++;burst(t.x,t.y,DEF(t.k).col,16,2);snd('up');buildCard();updHUD(true);checkAch()}
 function sell(){const t=G&&G.sel;if(!t)return;const v=t.fresh?t.inv:Math.floor(t.inv*.7);G.gold+=v;G.towers=G.towers.filter(o=>o!==t);addTx(t.x,t.y-.2,'+'+v,'#1f5fd1');burst(t.x,t.y,'#5b6478',10,1.5);snd('coin');deselect();updHUD(true)}
 function compose(a,b){
@@ -1459,8 +1525,18 @@ $('#gZi').onclick=()=>gZoomAt(W/2,H/2,1.5);$('#gZo').onclick=()=>gZoomAt(W/2,H/2
 cv.addEventListener('pointermove',ev=>{if(G&&ev.pointerType==='mouse'){const[x,y]=toWorld(ev);G.hover=[snap(x),snap(y)]}});
 cv.addEventListener('pointerleave',()=>{if(G)G.hover=null});
 let lastHUD=0,prevKey='';
+const heroList=()=>G&&!G.daily?HEROES.filter(h=>bl('pan')>=h.L):[];
+function buildHeroes(){const box=$('#heroes');box.innerHTML=heroList().map(h=>`<button class="hb" data-h="${h.id}" style="--hc:${h.col}" title="${h.sn} : ${h.d(bl('pan')).replace(/"/g,'')}" aria-label="Pouvoir de ${h.sn}">${h.s}<i></i></button>`).join('')}
+function useHero(id){if(!G||G.state==='over'||curScr)return;const h=HEROES.find(x=>x.id===id);if(!h||bl('pan')<h.L||(G.hc[id]||0)>0)return;const L=bl('pan');G.hc[id]=heroCd(h);
+ if(id==='gauss'){G.gaussT=4+L;addTx(G.cols/2,1.3,'Somme de Gauss : dégâts ×2','#1f5fd1',1.6)}
+ else if(id==='euler'){for(const e of G.en)if(!e.dead)hit(e,e.hp*(e.df.boss?.1:(.2+.04*L)),{pierce:1});G.flash=.3;addTx(G.cols/2,1.3,'e^(iπ) + 1 = 0','#c1121f',1.6)}
+ else if(id==='noether'){G.freezeT=2+.5*L;addTx(G.cols/2,1.3,'Symétrie de Noether : le temps s\'arrête','#2b9348',1.6)}
+ else if(id==='rama'){const g=(20+5*L)*Math.max(1,G.wave);G.gold+=g;addTx(G.cols/2,1.3,'1729 ! +'+g+' encre','#e85d04',1.6)}
+ G.fx.push({k:'ring',x:G.cols/2,y:G.rows/2,r0:.5,r1:Math.max(G.cols,G.rows)*.7,l:.7,m:.7,col:h.col});snd('comp');buzz(25);updHUD(true)}
+$('#heroes').addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(b)useHero(b.dataset.h)});
 function updHUD(force){
  if(!G)return;const now=performance.now();if(!force&&now-lastHUD<120)return;lastHUD=now;
+ for(const b of document.querySelectorAll('#heroes .hb')){const h=HEROES.find(x=>x.id===b.dataset.h),cd=G.hc[h.id]||0,act=(h.id==='gauss'&&G.gaussT>0)||(h.id==='noether'&&G.freezeT>0);b.querySelector('i').style.setProperty('--cd',(cd>0?cd/heroCd(h)*360:0)+'deg');b.classList.toggle('rdy',cd<=0&&!act);b.classList.toggle('act',act)}
  $('#lives').textContent=G.lives;$('#gold').textContent=fmt(G.gold);$('#wave').textContent=G.wave;
  $('#shr').textContent=fmt(Math.round(G.sh*axMul()));$('#bSpeed').textContent='×'+G.speed;
  const go=$('#go'),gt=$('#goT'),gs=$('#goS');
@@ -1492,7 +1568,7 @@ let pIdx=0;
 function renderPlay(){
  const m=MAPS[pIdx],own=S.maps.includes(m.id);
  $('#pN').textContent=m.n;$('#pE').textContent=m.e;
- $('#pD').textContent=m.d+' Axiomes ×'+String(m.m).replace('.',',')+'. '+(own?'Records : '+Object.keys(DIFFS).map(d=>DIFFS[d].n+' '+(S.best[m.id+':'+d]||0)).join(', ')+'.':'À découvrir à l\'Observatoire, niveau '+Object.keys(MUN).find(l=>MUN[l]===m.id)+'.');
+ $('#pD').textContent=m.d+' Axiomes ×'+String(m.m).replace('.',',')+'. '+(own?'Étoiles : '+Object.keys(DIFFS).filter(d=>d==='lycee'||d==='prepa'&&bl('conc')>=1||d==='agreg'&&bl('conc')>=3).map(d=>DIFFS[d].n+' '+starStr(starsOf(m.id,d))+' (record '+(S.best[m.id+':'+d]||0)+')').join(', ')+'.':'À découvrir à l\'Observatoire, niveau '+Object.keys(MUN).find(l=>MUN[l]===m.id)+'.');
  $('#pDots').innerHTML=pList().map(x=>`<i class="${x===MAPS[pIdx]?'on':''}"></i>`).join('');
  const agOk=bl('conc')>=3,prOk=bl('conc')>=1;if(!prOk&&S.opts.diff!=='lycee'||!agOk&&S.opts.diff==='agreg')S.opts.diff='lycee';
  $('#pDiff').innerHTML=Object.entries(DIFFS).map(([k,d])=>`<button data-d="${k}" class="${S.opts.diff===k?'on':''}" ${k==='agreg'&&!agOk||k==='prepa'&&!prOk?'hidden':''}>${d.n}<small>×${String(d.ax).replace('.',',')} axiomes</small></button>`).join('');
@@ -1512,8 +1588,9 @@ $('#pPrev').onclick=()=>{const L=pList(),i=L.indexOf(MAPS[pIdx]);pIdx=MAPS.index
 $('#pNext').onclick=()=>{const L=pList(),i=L.indexOf(MAPS[pIdx]);pIdx=MAPS.indexOf(L[(i+1)%L.length]);renderPlay()};
 $('#pDiff').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(!b||b.disabled)return;S.opts.diff=b.dataset.d;save();renderPlay()});
 $('#bStart').onclick=()=>{const m=MAPS[pIdx];if(!S.maps.includes(m.id))return;clearRun();S.opts.map=m.id;newGame(m.id,null,S.opts.diff)};
-function renderOpts(){$('#oSound').textContent='Son : '+(S.opts.sound?'activé':'coupé');$('#oCalc').textContent='Calcul éclair : '+(S.opts.calc?'activé':'désactivé')}
+function renderOpts(){$('#oVib').textContent='Vibrations : '+(S.opts.vib===false?'coupées':'activées')+(navigator.vibrate?'':' (non disponibles sur cet appareil)');$('#oSound').textContent='Son : '+(S.opts.sound?'activé':'coupé');$('#oCalc').textContent='Calcul éclair : '+(S.opts.calc?'activé':'désactivé')}
 $('#oSound').onclick=()=>{S.opts.sound=!S.opts.sound;save();renderOpts()};
+$('#oVib').onclick=()=>{S.opts.vib=S.opts.vib===false;save();renderOpts();buzz(30)};
 $('#oCalc').onclick=()=>{S.opts.calc=!S.opts.calc;save();renderOpts()};
 const thCap=u=>Math.ceil(u.max*bl('amphi')/5);
 function renderShop(){
@@ -1548,8 +1625,18 @@ $('#bAch').onclick=()=>{S.seenF.ach=1;backTo='menu';show('ach')};
 $('#bAgain').onclick=()=>{if(G&&G.daily)return newGame(null,null,null,{daily:today()});if(G&&G.custom)return newGame(null,null,G.diff,{custom:G.custom});newGame(G?G.map.id:S.opts.map,null,G?G.diff:S.opts.diff)};
 $('#bOShop').onclick=()=>show('city');
 $('#bOMenu').onclick=()=>{G=null;show('menu')};
+let wakeL=null;async function askWake(){try{if('wakeLock' in navigator&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>wakeL=null)}}catch(e){}}
+function releaseWake(){try{wakeL&&wakeL.release()}catch(e){}wakeL=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.state!=='over')askWake()});
+/* bouton retour Android / navigateur */
+try{history.pushState({a:1},'')}catch(e){}
+addEventListener('popstate',()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));try{history.pushState({a:1},'')}catch(e){}});
+/* hors ligne (site) */
+if(!IN_CLAUDE&&location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function pause(){if(!G||G.state==='over'||curScr)return;show('pause')}
 $('#bPause').onclick=pause;
+$('#bStHome').onclick=()=>{closeScreens();endRun('retreat')};
+$('#bStGo').onclick=()=>closeScreens();
 $('#bResume').onclick=()=>{closeScreens();last=performance.now()};
 $('#bSound').onclick=()=>{S.opts.sound=!S.opts.sound;save();$('#bSound').textContent='Son : '+(S.opts.sound?'activé':'coupé')};
 $('#bCalc').onclick=()=>{S.opts.calc=!S.opts.calc;save();$('#bCalc').textContent='Calcul éclair : '+(S.opts.calc?'activé':'désactivé')};
@@ -1566,12 +1653,13 @@ document.addEventListener('keydown',ev=>{
  if(ev.target&&(ev.target.tagName==='TEXTAREA'||ev.target.tagName==='INPUT'))return;
  if(curScr==='menu'&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();const it=[...document.querySelectorAll('#mNav .mi')].filter(b=>!b.hidden);let i=it.indexOf(document.activeElement);i=ev.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[i].focus();return}
  if(curScr==='play'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){$(ev.key==='ArrowLeft'?'#pPrev':'#pNext').click();return}
- if(ev.key==='Escape'){if(curScr==='pause'){closeScreens();return}if(curScr&&curScr!=='menu'&&curScr!=='over'){show(backTo==='over'&&curScr!=='shop'?'menu':backTo);return}if(curScr)return;if(G&&(G.sel||G.place||G.comp))deselect();else pause();return}
+ if(ev.key==='Escape'){if(curScr==='pause'||curScr==='star'){closeScreens();return}if(curScr==='city'||curScr==='over'){show('menu');return}if(curScr&&['shop','daily','edit','play'].includes(curScr)&&backTo==='city'){show('city');return}if(curScr&&curScr!=='menu'&&curScr!=='over'){show(backTo==='over'&&curScr!=='shop'?'menu':backTo);return}if(curScr)return;if(G&&(G.sel||G.place||G.comp))deselect();else pause();return}
  if(curScr||!G||G.state==='over')return;
  if(G.quiz&&/^[1-4]$/.test(ev.key)){answer(+ev.key-1);return}
  if(ev.key===' '){ev.preventDefault();launch()}
  else if(ev.key==='v'||ev.key==='V')$('#bSpeed').click();
  else if(ev.key==='p'||ev.key==='P')pause();
+ else if('gGeEnNrR'.includes(ev.key)&&ev.key.length===1)useHero({g:'gauss',e:'euler',n:'noether',r:'rama'}[ev.key.toLowerCase()]);
  else if(ev.key==='u'||ev.key==='U')upgrade();
  else if(/^[0-9]$/.test(ev.key)){const L=G.allowed||TORD;const k=L[(+ev.key+9)%10];if(k)pickType(k)}});
 
