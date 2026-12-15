@@ -212,6 +212,13 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
 .eqin{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font:italic 600 26px "STIX Two Text",Georgia,serif}
 .eqin input{font:italic 500 24px "STIX Two Text",Georgia,serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;min-height:52px;padding:6px 12px;width:100%;user-select:text;-webkit-user-select:text}
 .eqin input:focus{outline:3px solid var(--blue)}
+/* rotation obligatoire en paysage sur téléphone */
+#rot{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px;text-align:center;background:#fbfcf8;background-image:linear-gradient(#e3ebf6 1px,transparent 1px),linear-gradient(90deg,#e3ebf6 1px,transparent 1px);background-size:20px 20px}
+#rot b{font:italic 600 30px/1.15 "STIX Two Text",Georgia,serif;color:var(--ink)}
+#rot p{margin:0;color:var(--mut);font-size:15px;max-width:300px}
+#rot svg{width:120px;height:120px;animation:rotp 2.4s ease-in-out infinite}
+@keyframes rotp{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:900px){#rot{display:flex}}
 /* zoom */
 .zui{display:none!important;position:absolute;z-index:3;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .zui button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font:600 22px/1 "IBM Plex Sans",system-ui,sans-serif;background:rgba(255,255,255,.92);box-shadow:0 2px 0 var(--line)}
@@ -265,6 +272,13 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
  .chd{padding:4px 10px}.chd h2{font-size:19px}.cft{padding:5px 10px calc(5px + env(safe-area-inset-bottom))}.cft button,.cft .primary{min-height:40px;font-size:15px}
  #bsh{left:auto;width:min(380px,55%);top:8px;max-height:none}
  #city.on{grid-template-rows:auto minmax(0,1fr)}
+ #chint{top:6px;bottom:auto;left:8px;transform:none;max-width:45%;font-size:12px;padding:4px 9px;box-shadow:2px 2px 0 var(--ink)}
+ #toast{top:18%}#toast div{font-size:13px;padding:5px 10px}
+ #play .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:20px;row-gap:8px;align-content:start;padding-top:10px}
+ #play .in>*{grid-column:2}
+ #play .psel{grid-column:1;grid-row:1/span 9;align-self:center}
+ #play .dots{grid-column:1;grid-row:10}
+ #play h2{font-size:24px;margin:0}#play .lead{font-size:14px;margin:0}
  .cft{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;background:none;border:0;padding:0;width:136px;flex-direction:column}
  .cft button,.cft .primary{min-height:44px;font-size:14px;line-height:1.15}
 }
@@ -309,6 +323,7 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
 </style>
 </head>
 <body>
+<div id="rot" aria-live="polite"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="92" rx="8" fill="#fff" stroke="#1d2433" stroke-width="4"/><path d="M50 60 q10 -18 20 0 t20 0" fill="none" stroke="#1f5fd1" stroke-width="3" transform="translate(-10 0)"/><circle cx="60" cy="96" r="3" fill="#1d2433"/></svg><b>Tourne ton téléphone</b><p>Asymptote se joue en mode paysage : la carte, la Cité et les tours ont toute la place.</p></div>
 <div id="app">
  <header id="hud">
   <div class="chip" id="cLives" title="Vies"><span class="m" style="font-style:normal">∎</span><span id="lives">20</span></div>
@@ -347,7 +362,7 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
    <button class="mi" id="bLb">Classement</button>
    <div class="msub"><button class="mi" id="bBest">Bestiaire</button><button class="mi" id="bAch">Succès</button><button class="mi" id="bAcct">Compte</button><button class="mi" id="bOpt">Options</button></div>
   </nav>
-  <div class="mfoot"><span>Version 2.1</span><span id="mStats"></span><claude-share></claude-share></div>
+  <div class="mfoot"><span>Version 2.2</span><span id="mStats"></span><claude-share></claude-share></div>
  </div>
 </div>
 
@@ -663,7 +678,7 @@ function conjHTML(){const Q=conjGen(),w=cjRew(Q);return Q.l.map(q=>`<div class="
 
 /* ---------- sauvegarde ---------- */
 const KEY='asymptote-save-v2',RKEY='asymptote-run-v2';
-const defSave=()=>({v:2,shards:0,craie:60,b:{lib:1,geo:1,carr:1},cs:20,cT:Date.now(),q:null,towers:['affine','parab'],maps:['sinus'],up:{},ach:{},comp:{},best:{},stats:{kills:0,runs:0,earned:0,eq:0,calc:0,streak:0,conj:0},opts:{sound:true,calc:true,map:'sinus',diff:'lycee'},t:0});
+const defSave=()=>({v:2,rev:{lib:1,geo:1,carr:1,ana:1},shards:0,craie:60,b:{lib:1,geo:1,carr:1},cs:20,cT:Date.now(),q:null,towers:['affine','parab'],maps:['sinus'],up:{},ach:{},comp:{},best:{},stats:{kills:0,runs:0,earned:0,eq:0,calc:0,streak:0,conj:0},opts:{sound:true,calc:true,map:'sinus',diff:'lycee'},t:0});
 const merge=r=>{const d=defSave(),o=Object.assign(d,r,{b:Object.assign(d.b,r.b),stats:Object.assign(d.stats,r.stats),opts:Object.assign(d.opts,r.opts),comp:Object.assign({},r.comp),best:{}});for(const k in r.best||{}){const nk=k.includes(':')?k:k+':lycee';o.best[nk]=Math.max(o.best[nk]||0,r.best[k])}return o};
 const fixS=o=>{const sv=S;S=o;syncUnlocks();S=sv;return o};
 function loadS(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2)return merge(r)}catch(e){}return defSave()}
@@ -757,7 +772,7 @@ function zoomCtl(el,o){const P=new Map();let pinch=null,moved=false,multi=false,
 /* ---------- la Cité : rendu ---------- */
 const CC=$('#ccv'),cc=CC.getContext('2d');let CY={sel:null,run:false,an:null,pa:[],ag:[],W:17,H:10.6,port:false,sc:1,ox:0,oy:0,nodes:{},t:0};
 function cityLayout(){const r=$('#cwrap').getBoundingClientRect();CY.w=r.width;CY.h=r.height;CC.width=Math.round(r.width*dpr);CC.height=Math.round(r.height*dpr);
- const port=r.height>r.width*1.1;CY.port=port;CY.W=port?10:17;CY.H=port?17:10.6;
+ const port=false;CY.port=port;CY.W=port?10:17;CY.H=port?17:10.6;
  const sh=!$('#bsh').hidden&&getComputedStyle($('#bsh')).position==='absolute';
  const side=getComputedStyle($('.cft')).position==='absolute'?150:0,aw=r.width-side;CY.aw=aw;
  CY.z=CY.z||1;CY.sc0=Math.min(aw/CY.W,r.height/CY.H);CY.sc=CY.sc0*CY.z;const fx=CY.fx==null?CY.W/2:CY.fx,fy=CY.fy==null?CY.H/2:CY.fy;CY.ox=aw/2-fx*CY.sc;CY.oy=r.height/2-fy*CY.sc;cClamp();
@@ -766,7 +781,7 @@ function cityLayout(){const r=$('#cwrap').getBoundingClientRect();CY.w=r.width;C
  CY.edges=[];const R=BORD.slice(1);R.forEach((k,i)=>{CY.edges.push(['lib',k]);CY.edges.push([k,R[(i+1)%8]])});
  cityDeco();
  const nAg=Math.min(26,3+BORD.reduce((s,k)=>s+bl(k),0));const okE=CY.edges.map((x,i)=>i).filter(i=>revealed(CY.edges[i][0])&&revealed(CY.edges[i][1]));CY.ag=CY.ag.filter(a=>okE.includes(a.e));while(CY.ag.length<nAg)CY.ag.push({e:okE[Math.floor(Math.random()*okE.length)],t:Math.random(),d:Math.random()<.5?1:-1,sp:.05+Math.random()*.06,col:['#1f5fd1','#e85d04','#7b2cbf','#2b9348','#c1121f'][Math.floor(Math.random()*5)]});CY.ag.length=nAg}
-function cityOpen(){S.rev=S.rev||{};const nw=BORD.filter(k=>revealed(k)&&!S.rev[k]);nw.forEach(k=>S.rev[k]=1);if(nw.length&&runs()>0){toast('Nouveau dans la Cité : '+nw.map(k=>BLD[k].n).join(', '));save()}if(feat('conj'))S.q=conjGen();CY.sel=CY.sel||null;cityHud();renderSheet();requestAnimationFrame(()=>{cityLayout();if(!CY.run){CY.run=true;CY.last=performance.now();requestAnimationFrame(cityLoop)}})}
+function cityOpen(){if(!S.rev){S.rev={};BORD.forEach(k=>{if(revealed(k))S.rev[k]=1})}const nw=BORD.filter(k=>revealed(k)&&!S.rev[k]);nw.forEach(k=>S.rev[k]=1);if(nw.length&&runs()>0){toast('Nouveau dans la Cité : '+nw.map(k=>BLD[k].n).join(', '));save()}if(feat('conj'))S.q=conjGen();CY.sel=CY.sel||null;cityHud();renderSheet();requestAnimationFrame(()=>{cityLayout();if(!CY.run){CY.run=true;CY.last=performance.now();requestAnimationFrame(cityLoop)}})}
 function cityHud(){$('#cAx').textContent=fmt(S.shards);$('#cCr').textContent=fmt(Math.floor(S.craie));$('#cRank').textContent=RANKS[bl('lib')-1];$('#cConj').hidden=!feat('conj');$('#cDaily').hidden=!feat('daily');if(feat('conj')){const Q=conjGen();$('#cConj').textContent='Conjectures '+Q.l.filter(q=>q.ok).length+'/'+Q.l.length}cityHint()}
 function cityHint(){const h=$('#chint');let t='',go=false;const up=BORD.filter(canUp);
  if(runs()===0&&!up.length){t='Pars en <b>expédition</b> pour gagner tes premiers axiomes';go=true}
@@ -1053,7 +1068,7 @@ function newGame(mapId,R,diff,o={}){
  let M,DD=null;
  if(o.daily){DD=dailyDef(o.daily);M=DD.map;diff='prepa'}else if(o.custom){try{M=customMap(o.custom)}catch(e){toast(String(e));return}}else M=MAPS.find(m=>m.id===mapId)||MAPS[0];
  const rc=$('#stage').getBoundingClientRect();
- const port=R?R.port:Math.min(rc.width/10,rc.height/16)>Math.min(rc.width/16,rc.height/10)*1.04;
+ const port=R?!!R.port:false;
  const cols=port?10:16,rows=port?16:10;
  const P=[];for(let i=0;i<=800;i++){const p=M.f(i/800);P.push(port?[p[1],p[0]]:p)}
  const cum=[0],dir=[];for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1],l=Math.hypot(dx,dy)||1e-6;cum.push(cum[i-1]+l);dir.push([dx/l,dy/l])}
@@ -1490,6 +1505,10 @@ $('#bQuit').onclick=()=>{closeScreens();endRun(true)};
 $('#bSpeed').onclick=()=>{if(G){G.speed=G.speed%3+1;updHUD(true)}};
 $('#go').onclick=()=>launch();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const mqP=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:900px)');
+const onRot=()=>{if(mqP.matches)pause();else{setTimeout(()=>{if(G&&!curScr)layout();if(curScr==='city'){renderSheet();cityLayout()}},250)}};
+mqP.addEventListener?mqP.addEventListener('change',onRot):mqP.addListener(onRot);
+document.addEventListener('pointerdown',()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
 document.addEventListener('keydown',ev=>{
  if(ev.target&&(ev.target.tagName==='TEXTAREA'||ev.target.tagName==='INPUT'))return;
  if(curScr==='menu'&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();const it=[...document.querySelectorAll('#mNav .mi')].filter(b=>!b.hidden);let i=it.indexOf(document.activeElement);i=ev.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[i].focus();return}
