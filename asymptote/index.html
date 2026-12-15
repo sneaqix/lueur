@@ -678,7 +678,7 @@ html.rot .voie.pick .row{flex-wrap:nowrap}html.rot .voie.pick button{flex:1;min-
    <button class="mi" id="bLb">Classement</button>
    <div class="msub"><button class="mi" id="bBest">Bestiaire</button><button class="mi" id="bAch">Succès</button><button class="mi" id="bAcct">Compte</button><button class="mi" id="bOpt">Options</button></div>
   </nav>
-  <div class="mfoot"><span>Version 5.0</span><span id="mStats"></span><claude-share></claude-share></div>
+  <div class="mfoot"><span>Version 5.1</span><span id="mStats"></span><claude-share></claude-share></div>
  </div>
 </div>
 
@@ -863,12 +863,12 @@ const TW={
  parab:{n:'Parabole',f:'f(x) = −ax²',s:'x²',c:80,r:3,dm:20,cd:1.5,sp:1,col:'#e85d04',u:0,d:'Obus en cloche qui explose sur une zone. Plus a est grand, plus la zone est large mais le vol est long.',par:{a:[.5,2,1]}},
  sinus:{n:'Sinus',f:'f(x) = A sin(ωx)',s:'sin',c:80,r:2.8,dm:7,cd:.85,col:'#7b2cbf',u:40,d:'Onde qui serpente et touche tout ce qu\'elle croise. Grande amplitude A : onde plus large mais moins forte. Grande pulsation ω : plus de dégâts mais moins de portée.',par:{A:[.2,1.2,.6],w:[1,6,3]}},
  log:{n:'Logarithme',f:'f(x) = ln x',s:'ln',c:70,r:2,col:'#0096c7',u:60,d:'Ralentit tout dans sa zone et révèle les Imaginaires.'},
- exp:{n:'Exponentielle',f:'f(t) = eᵏᵗ',s:'eˣ',c:140,r:2.4,dm:8,col:'#d00000',u:120,d:'Rayon dont les dégâts croissent en eᵏᵗ sur la même cible, jusqu\'à ×12. Garde la moitié de sa montée en changeant de cible : idéale contre les boss.'},
- abs:{n:'Valeur absolue',f:'f(x) = |x|',s:'|x|',c:100,r:2.6,dm:19,cd:1.1,ch:3,col:'#2b9348',u:160,d:'Ricoche en V d\'un nombre à l\'autre.'},
+ exp:{n:'Exponentielle',f:'f(t) = eᵏᵗ',s:'eˣ',c:140,r:2.4,dm:18,col:'#d00000',u:120,d:'Rayon dont les dégâts croissent en eᵏᵗ sur la même cible, jusqu\'à ×12. Garde la moitié de sa montée en changeant de cible : idéale contre les boss.'},
+ abs:{n:'Valeur absolue',f:'f(x) = |x|',s:'|x|',c:100,r:2.6,dm:23,cd:1.1,ch:4,col:'#2b9348',u:160,d:'Ricoche en V d\'un nombre à l\'autre.'},
  serie:{n:'Série',f:'Σ qⁿ, q = 1,06',s:'Σ',c:100,col:'#9a7b00',u:180,d:'Ne tire pas. Rapporte de l\'encre à chaque vague, ×1,06 de plus à chaque vague où elle reste posée.'},
- integ:{n:'Intégrale',f:'∫ f(x) dx',s:'∫',c:150,r:2.3,dm:110,cd:5,col:'#6a4c93',u:220,d:'Accumule l\'aire sous la courbe, puis la libère d\'un coup sur toute sa zone.'},
- deriv:{n:'Dérivée',f:'f′(x)',s:'f′',c:120,r:1.8,col:'#d6336c',u:280,d:'Ne tire pas. Accélère la cadence des tours dans sa zone.'},
- dirac:{n:'Dirac',f:'δ(x)',s:'δ',c:170,r:5.5,dm:110,cd:2,col:'#111111',u:350,d:'Pic infini en un point : très longue portée, ignore l\'armure.'},
+ integ:{n:'Intégrale',f:'∫ f(x) dx',s:'∫',c:150,r:2.3,dm:56,cd:5.5,col:'#6a4c93',u:220,d:'Accumule l\'aire sous la courbe, puis la libère d\'un coup sur toute sa zone.'},
+ deriv:{n:'Dérivée',f:'f′(x)',s:'f′',c:120,r:2.2,col:'#d6336c',u:280,d:'Ne tire pas. Accélère la cadence des tours dans sa zone.'},
+ dirac:{n:'Dirac',f:'δ(x)',s:'δ',c:170,r:5.5,dm:140,cd:2,col:'#111111',u:350,d:'Pic infini en un point : très longue portée, ignore l\'armure.'},
 };
 const HY={
  onde:{n:'Onde exponentielle',f:'sin ∘ exp',s:'sin∘e',c:220,r:2.9,dm:9,cd:.8,col:'#a4133c',b:'sinus',grow:1.5,par:TW.sinus.par,d:'Une onde sinus dont les dégâts sont multipliés par 1,5 à chaque nombre touché.',h:'Une onde qui s\'emballe'},
@@ -885,15 +885,15 @@ const DEF=k=>TW[k]||HY[k];
 const BEH=k=>(HY[k]&&HY[k].b)||k;
 const TORD=Object.keys(TW);
 const VOIE={
- affine:[['Transpercer','Traverse 2 nombres de plus'],['Perforer','Ignore la moitié de l\'armure']],
+ affine:[['Transpercer','Traverse 2 nombres de plus'],['Perforer','Ignore l\'armure, dégâts ×1,2']],
  parab:[['Large','Zone d\'explosion ×1,4'],['Rapide','Cadence ×1,35']],
  sinus:[['Intense','Dégâts ×1,3'],['Résonance','Ralentit de 25 % pendant 1 s']],
  log:[['Profond','Ralentit 15 % de plus'],['Érosion','Inflige aussi des dégâts continus']],
- exp:[['Croissance','Monte 1,5 fois plus vite'],['Explosion','Multiplicateur jusqu\'à ×18']],
- abs:[['Ricochets','2 rebonds de plus'],['Sans perte','Pas de perte par rebond, dégâts ×1,2']],
+ exp:[['Croissance','Monte 1,5 fois plus vite'],['Explosion','Multiplicateur jusqu\'à ×20']],
+ abs:[['Ricochets','3 rebonds de plus, dégâts ×1,15'],['Sans perte','Pas de perte par rebond, dégâts ×1,1']],
  integ:[['Étendue','Portée ×1,25'],['Accumulation','Dégâts ×1,35']],
  deriv:[['Accélération','+8 % de cadence en plus'],['Rayonnement','Portée ×1,4']],
- dirac:[['Double pic','Frappe aussi une 2ᵉ cible'],['Singularité','Dégâts ×1,5 contre les boss']],
+ dirac:[['Double pic','Frappe aussi une 2ᵉ cible'],['Singularité','Cadence ×1,4, dégâts ×1,5 contre les boss']],
  serie:[['Raison','q = 1,08 au lieu de 1,06'],['Capital','Encre ×1,4']],
  hy:[['Puissance','Dégâts et bonus ×1,3'],['Portée','Portée ×1,2']]};
 const voieOf=t=>HY[t.k]?VOIE.hy:VOIE[t.k];
@@ -1424,7 +1424,7 @@ function stat(t,l=t.l){const d=DEF(t.k),q=Math.min(l,5)-1;const s={
  slow:Math.min(.7,(t.k==='gel'?.3:.2)+.06*(l-1)),
  ch:(d.ch||3)+Math.floor((l-1)/2),
  pierce:2+Math.floor((l-1)/2),
- buff:.12+.04*(l-1),
+ buff:.18+.05*(l-1),
  dbuf:.3+.05*(l-1),
  k:1+.05*(l-1),
  gold:t.k==='serie'?Math.round(10*l*Math.pow(1.06,t.n||0)):t.k==='arith'?Math.round(9*l*Math.pow(1.06,t.n||0)):0};
@@ -1435,15 +1435,15 @@ function stat(t,l=t.l){const d=DEF(t.k),q=Math.min(l,5)-1;const s={
  if(t.vo&&l>=3){const A=t.vo===1;
   if(HY[t.k]){if(A){s.dm*=1.3;s.dbuf*=1.3}else s.r*=1.2}
   else switch(t.k){
-  case 'affine':if(A)s.pierce+=2;else s.half=1;break;
+  case 'affine':if(A)s.pierce+=2;else{s.half=2;s.dm*=1.2}break;
   case 'parab':if(A)s.sp*=1.4;else s.cd/=1.35;break;
   case 'sinus':if(A)s.dm*=1.3;else s.res=.25;break;
-  case 'log':if(A)s.slow=Math.min(.8,s.slow+.15);else{s.dot=1;s.dm=5*lvMul(l)*(1+.06*lv('dmg'))}break;
-  case 'exp':if(A)s.k*=1.5;else s.mx=18;break;
-  case 'abs':if(A)s.ch+=2;else{s.nodec=1;s.dm*=1.2}break;
+  case 'log':if(A)s.slow=Math.min(.8,s.slow+.15);else{s.dot=1;s.dm=12*lvMul(l)*(1+.06*lv('dmg'))}break;
+  case 'exp':if(A)s.k*=1.5;else s.mx=20;break;
+  case 'abs':if(A){s.ch+=3;s.dm*=1.15}else{s.nodec=1;s.dm*=1.1}break;
   case 'integ':if(A)s.r*=1.25;else s.dm*=1.35;break;
   case 'deriv':if(A)s.buff+=.08;else s.r*=1.4;break;
-  case 'dirac':if(A)s.two=1;else s.bossx=1.5;break;
+  case 'dirac':if(A)s.two=1;else{s.bossx=1.5;s.cd/=1.4}break;
   case 'serie':if(A)s.gold=Math.round(10*l*Math.pow(1.08,t.n||0));else s.gold=Math.round(s.gold*1.4);break}}
  return s}
 function statLines(t,l){const s=stat(t,l),b=BEH(t.k),r1=x=>x.toFixed(1).replace('.',','),pc=x=>Math.round(x*100)+' %';
@@ -1674,14 +1674,14 @@ function update(dt){
   const s=stat(t);s.dm*=1+t.bd;s.cd/=1+t.br;
   if(b==='exp'){let e=t.tg;if(!e||e.dead||!e.vis||(e.x-t.x)**2+(e.y-t.y)**2>s.r*s.r){e=pick(t,s.r);if(e!==t.tg&&!DEF(t.k).keep)t.heat*=.5;t.tg=e}
    if(e){t.heat=Math.min(t.heat+dt*(1+t.br),20);t.mult=Math.min(s.mx||12,Math.exp(s.k*t.heat));t.a=Math.atan2(e.y-t.y,e.x-t.x);hit(e,s.dm*t.mult*dt,{beam:1})}else if(!DEF(t.k).keep)t.heat=Math.max(0,t.heat-dt*2);else t.heat=Math.max(0,t.heat-dt*.5);continue}
-  if(b==='integ'){t.charge=Math.min(1,t.charge+dt/s.cd);if(t.charge>=1){const tg=G.en.filter(e=>!e.dead&&(e.x-t.x)**2+(e.y-t.y)**2<s.r*s.r);if(tg.length){t.charge=0;for(const e of tg)hit(e,s.dm);G.fx.push({k:'area',x:t.x,y:t.y,r:s.r,l:.45,m:.45,col:DEF(t.k).col});G.shake=Math.max(G.shake,.1);snd('boom')}}continue}
+  if(b==='integ'){t.charge=Math.min(1,t.charge+dt/s.cd);if(t.charge>=1){const tg=G.en.filter(e=>!e.dead&&e.vis&&(e.x-t.x)**2+(e.y-t.y)**2<s.r*s.r);if(tg.length){t.charge=0;for(const e of tg)hit(e,s.dm);G.fx.push({k:'area',x:t.x,y:t.y,r:s.r,l:.45,m:.45,col:DEF(t.k).col});G.shake=Math.max(G.shake,.1);snd('boom')}}continue}
   t.cd-=dt;if(t.cd<=0){const e=pick(t,s.r);if(e){t.cd=s.cd;fire(t,e,s)}else t.cd=0}}
  for(const p of G.pr){
   if(p.k==='lob'){p.t+=dt;const f=Math.min(1,p.t/p.dur);p.x=p.sx+(p.tx-p.sx)*f;p.y=p.sy+(p.ty-p.sy)*f;p.h=4*f*(1-f)*(.5+.4*p.a);
    if(f>=1){p.done=1;for(const e of G.en){if(e.dead)continue;const dd=Math.hypot(e.x-p.tx,e.y-p.ty);if(dd<p.sp){hit(e,p.dm*(1-.4*dd/p.sp),{half:1});if(p.bz&&!e.dead){e.slow=Math.max(e.slow,p.bz);e.slowT=Math.max(e.slowT,1)}}}
     burst(p.tx,p.ty,p.col,12,2);G.fx.push({k:'ring',x:p.tx,y:p.ty,r0:.1,r1:p.sp,l:.3,m:.3,col:p.col});G.shake=Math.max(G.shake,.06);snd('boom')}continue}
   if(p.k==='line'){const st=p.spd*dt;p.s+=st;p.x+=p.ux*st;p.y+=p.uy*st;
-   for(const e of G.en){if(e.dead||p.hitset.has(e))continue;if((e.x-p.x)**2+(e.y-p.y)**2<(e.df.r+.14)**2){p.hitset.add(e);hit(e,p.dm,{half:p.half});p.left--;burst(e.x,e.y,p.col,3,1);if(p.left<=0)break}}
+   for(const e of G.en){if(e.dead||p.hitset.has(e))continue;if((e.x-p.x)**2+(e.y-p.y)**2<(e.df.r+.14)**2){p.hitset.add(e);hit(e,p.dm,p.half===2?{pierce:1}:{half:p.half});p.left--;burst(e.x,e.y,p.col,3,1);if(p.left<=0)break}}
    if(p.left<=0||p.s>p.max)p.done=1;continue}
   if(p.k==='wave'){p.s+=p.spd*dt;const off=p.A*Math.sin(p.w*p.s*1.6)*p.sg;p.x=p.ox+p.ux*p.s-p.uy*off;p.y=p.oy+p.uy*p.s+p.ux*off;p.trail.push([p.x,p.y]);if(p.trail.length>14)p.trail.shift();
    for(const e of G.en){if(e.dead||p.hitset.has(e))continue;if((e.x-p.x)**2+(e.y-p.y)**2<(e.df.r+p.hw)**2){p.hitset.add(e);hit(e,p.dm*p.mult);if(p.res&&!e.dead){e.slow=Math.max(e.slow,p.res);e.slowT=Math.max(e.slowT,1)}p.mult*=p.grow;burst(e.x,e.y,p.col,3,1)}}
