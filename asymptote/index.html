@@ -1110,7 +1110,8 @@ function cityLayout(){const r=BR($('#cwrap'));CY.w=r.width;CY.h=r.height;CC.widt
  const port=false;CY.port=port;CY.W=port?10:17;CY.H=port?17:10.6;
  const sh=!$('#bsh').hidden&&getComputedStyle($('#bsh')).position==='absolute';
  const side=getComputedStyle($('.cft')).position==='absolute'?150:0,aw=r.width-side;CY.aw=aw;
- CY.z=CY.z||1;CY.sc0=Math.min(aw/CY.W,r.height/CY.H);CY.sc=CY.sc0*CY.z;const fx=CY.fx==null?CY.W/2:CY.fx,fy=CY.fy==null?CY.H/2:CY.fy;CY.ox=aw/2-fx*CY.sc;CY.oy=r.height/2-fy*CY.sc;cClamp();
+ CY.top=0;CY.hu=r.height;{const hn=$('#chint');if(!hn.hidden&&hn.textContent){const hr=BR(hn);if(hr.height&&hr.top-r.top>r.height/2)CY.hu=Math.max(r.height*.6,hr.top-r.top-6)}}
+ CY.z=CY.z||1;CY.sc0=Math.min(aw/CY.W,CY.hu/CY.H);CY.sc=CY.sc0*CY.z;const fx=CY.fx==null?CY.W/2:CY.fx,fy=CY.fy==null?CY.H/2:CY.fy;CY.ox=aw/2-fx*CY.sc;CY.oy=CY.hu/2-fy*CY.sc;cClamp();
  const cx=CY.W/2,cy=port?9.35:6.15,rx=port?3.4:6.3,ry=port?6.95:3.75;CY.bs=port?1.1:1.22;CY.nodes={lib:[cx,port?cy-1.5:cy+.15]};
  const NO=BORD.length-1;BORD.slice(1).forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/NO;CY.nodes[k]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
  CY.edges=[];const R=BORD.slice(1);R.forEach((k,i)=>{CY.edges.push(['lib',k]);CY.edges.push([k,R[(i+1)%R.length]])});
@@ -1124,7 +1125,7 @@ function cityHint(){const h=$('#chint');let t='',go=false;const up=BORD.filter(c
  else if(BORD.some(giftReady))t='Touche les <b>bulles</b> au-dessus des bâtiments pour récolter leurs cadeaux';
  else if(bl('carr')&&cStock()>=25)t='Touche la <b>Carrière</b> pour récolter ta craie';
  else{let best=null;for(const k of BORD){if(bBlock(k)!=='need')continue;const c=bCostL(k,bl(k)+1),m=Math.max(0,c.a-S.shards);if(!best||m<best.m)best={k,m,c}}const lb=bBlock('lib');if(!best&&lb.startsWith('Il faut'))t='Bibliothèque : '+lb.toLowerCase()+'. Atteins les vagues 10, 20, 30 sur tes courbes.';else t=best?'Prochain chantier : '+BLD[best.k].n+(best.m?' (il te manque '+fmt(best.m)+' ∀)':' (il te manque de la craie)'):'Repars en <b>expédition</b>';go=true}
- if(h.dataset.t!==t){h.innerHTML=t;h.dataset.t=t}$('#cGo').classList.toggle('pulse',go&&!CY.sel)}
+ if(h.dataset.t!==t){const was=h.dataset.t;h.innerHTML=t;h.dataset.t=t;if(!was&&curScr==='city')requestAnimationFrame(cityLayout)}$('#cGo').classList.toggle('pulse',go&&!CY.sel)}
 function cityLoop(now){if(curScr!=='city'){CY.run=false;return}const dt=Math.min(.05,(now-CY.last)/1000);CY.last=now;CY.t+=dt;
  for(const a of CY.ag){a.t+=a.d*a.sp*dt*3;if(a.t>1||a.t<0){const e=CY.edges[a.e],end=a.t>1?e[1]:e[0];const nx=CY.edges.map((x,i)=>[x,i]).filter(([x])=>(x[0]===end||x[1]===end)&&revealed(x[0])&&revealed(x[1]));const [ne,ni]=nx[Math.floor(Math.random()*nx.length)];a.e=ni;a.d=ne[0]===end?1:-1;a.t=a.d>0?0:1}}
  for(const p of CY.pa){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=3*dt;p.l-=dt}CY.pa=CY.pa.filter(p=>p.l>0);
@@ -1133,7 +1134,7 @@ function cityLoop(now){if(curScr!=='city'){CY.run=false;return}const dt=Math.min
  const mo=new Date().getMonth();if(mo===11||mo<=1){if(!CY.snow){CY.snow=[];for(let i=0;i<70;i++)CY.snow.push({x:Math.random()*CY.W,y:Math.random()*CY.H,r:.03+Math.random()*.05,v:.25+Math.random()*.4,ph:Math.random()*6})}for(const f of CY.snow){f.y+=f.v*dt;f.x+=Math.sin(CY.t+f.ph)*.15*dt;if(f.y>CY.H+.2){f.y=-.2;f.x=Math.random()*CY.W}}}else CY.snow=null;
  if(now-(CY.ld||0)>=31){CY.ld=now;drawCity()}requestAnimationFrame(cityLoop)}
 const W2P=(x,y)=>[CY.ox+x*CY.sc,CY.oy+y*CY.sc];
-function cClamp(){const cl=(o,n,S)=>n*CY.sc<=S?(S-n*CY.sc)/2:Math.min(0,Math.max(S-n*CY.sc,o));CY.ox=cl(CY.ox,CY.W,CY.aw);CY.oy=cl(CY.oy,CY.H,CY.h);CY.fx=(CY.aw/2-CY.ox)/CY.sc;CY.fy=(CY.h/2-CY.oy)/CY.sc;$('#cZo').hidden=CY.z<=1.01;$('#cZi').hidden=CY.z>=2.99}
+function cClamp(){const cl=(o,n,S)=>n*CY.sc<=S?(S-n*CY.sc)/2:Math.min(0,Math.max(S-n*CY.sc,o));CY.ox=cl(CY.ox,CY.W,CY.aw);CY.oy=cl(CY.oy,CY.H,CY.hu||CY.h);CY.fx=(CY.aw/2-CY.ox)/CY.sc;CY.fy=((CY.hu||CY.h)/2-CY.oy)/CY.sc;$('#cZo').hidden=CY.z<=1.01;$('#cZi').hidden=CY.z>=2.99}
 function cZoomAt(px,py,f){const wx=(px-CY.ox)/CY.sc,wy=(py-CY.oy)/CY.sc,z=Math.max(1,Math.min(3,CY.z*f));if(z===CY.z)return;CY.z=z;CY.sc=CY.sc0*z;CY.ox=px-wx*CY.sc;CY.oy=py-wy*CY.sc;cClamp()}
 function cPan(dx,dy){if(CY.z<=1.01)return;CY.ox+=dx;CY.oy+=dy;cClamp()}
 function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
