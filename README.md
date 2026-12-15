@@ -8,5 +8,5 @@ Tout le jeu tient dans `index.html` (HTML + canvas + JavaScript, sans dépendanc
 
 ## Asymptote
 
-Tower defense mathématique : les tours sont des fonctions, les ennemis des nombres à ramener à 0.
+Tower defense mathématique : fais grandir ta Cité des Axiomes, puis défends tes courbes avec des fonctions.
 Jouer : https://sneaqix.github.io/lueur/asymptote/
