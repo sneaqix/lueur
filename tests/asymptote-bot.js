@@ -37,8 +37,8 @@ const CASES=[
    let ti=0,ticks=0;const maxT=A.capT();
    function spend(){for(let g=0;g<60;g++){const k=cfg.types[ti%cfg.types.length],cost=TWc[k];
      if(G.towers.length<maxT&&G.gold>=cost){let best=null,bv=-1;for(const[x,y]of spots){if(__valid(x,y))continue;const v=cov(x,y,Rr[k]);if(v>bv){bv=v;best=[x,y]}}if(!best)return;A.build(k,best[0],best[1]);ti++;continue}
-     let t=null,tc=1e18;for(const o of G.towers){const c=Math.round(TWc[o.k]*.7*Math.pow(1.55,o.l-1));if(o.l<8&&c<tc){tc=c;t=o}}
-     if(t&&G.gold>=tc){t.l++;G.gold-=tc;t.inv+=tc;if(t.l>=3&&!t.vo)t.vo=1+(t.id%2);continue}return}}
+     let t=null,tc=1e18;for(const o of G.towers){const c=Math.round(TWc[o.k]*.7*Math.pow(1.55,o.l-1));const can=[0,1,2].some(i=>!A.tierWhy(o,i))||A.buyLvl&&o.l<A.maxLvl(o.k);if(can&&c<tc){tc=c;t=o}}
+     if(t&&G.gold>=tc){const a=t.id%3,b=(t.id+1)%3;if(A.buyTier(t,a)||A.buyTier(t,b)||A.buyLvl(t))continue}return}}
    while(G.state!=='over'&&G.wave<90){spend();A.launch();
     while(G.state==='run'){A.update(.05);ticks++;
      for(const e of G.en)if(e.df.boss&&!e.eq.tried){e.eq.tried=1;if(e.eqs){e.eqI++;if(e.eqI<e.eqs.length)e.eqWait=6}e.ar=0;e.hp-=e.max*(e.eqs?.25:.35);if(e.hp<=0)e.hp=1}
