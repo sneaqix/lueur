@@ -783,7 +783,7 @@ html.rot .thd{padding-top:5px}html.rot .thd h2{font-size:18px}html.rot .tpts{fon
    <button class="mi" id="bLb">Classement</button>
    <div class="msub"><button class="mi" id="bBest">Bestiaire</button><button class="mi" id="bAch">Succès</button><button class="mi" id="bAcct">Compte</button><button class="mi" id="bOpt">Options</button></div>
   </nav>
-  <div class="mfoot"><span>Version 10.0</span><span id="mStats"></span><claude-share></claude-share></div>
+  <div class="mfoot"><span>Version 10.1</span><span id="mStats"></span><claude-share></claude-share></div>
  </div>
 </div>
 
@@ -1398,9 +1398,19 @@ async function sbInit(){if(IN_CLAUDE||!SB.url||!SB.key)return;try{
 async function onLogin(user,explicit){acct={id:user.id,pseudo:(user.user_metadata&&user.user_metadata.pseudo)||user.email.split('@')[0],last:0,err:''};
  const{data,error}=await sb.from('saves').select('data').eq('user_id',acct.id).maybeSingle();if(error){acct.err='Lecture impossible : '+error.message;return}
  const r=data&&data.data&&data.data.v===2?data.data:null,localHas=S.t>0&&(S.shards>0||Object.keys(S.ach).length||S.stats.runs);
- if(!r){pushAcct(true);return}
- if(sameS(merge(JSON.parse(JSON.stringify(r))),S))return;
- adopt(r,localHas);pushAcct(true)}
+ if(S.uid&&S.uid!==acct.id){switchTo(r);if(!r)pushAcct(true);return}
+ const own=()=>{S.uid=acct.id;persist();unstashRun()};
+ if(!r){own();pushAcct(true);return}
+ if(sameS(merge(JSON.parse(JSON.stringify(r))),Object.assign({},S,{uid:r.uid}))){own();return}
+ adopt(r,localHas);own();pushAcct(true)}
+/* la sauvegarde locale appartient à un autre compte : on ne la mélange pas, on charge celle du compte (ou une partie neuve) */
+function switchTo(r){S=r?merge(m8(JSON.parse(JSON.stringify(r)))):defSave();S.uid=acct.id;syncUnlocks();clearRun();persist();unstashRun();
+ toast(r?'Progression de '+acct.pseudo+' chargée':'Nouvelle partie pour '+acct.pseudo);refreshAll()}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const refreshAll=()=>{if(curScr==='menu')refreshMenu();if(curScr==='city')cityOpen()};
+/* partie en cours mise de côté à la déconnexion, rendue au même compte */
+function stashRun(id){try{const R=localStorage.getItem(RKEY);if(R)localStorage.setItem(RKEY+':'+id,R);localStorage.removeItem(RKEY)}catch(e){}}
+function unstashRun(){try{const k=RKEY+':'+acct.id,R=localStorage.getItem(k);if(R){if(!localStorage.getItem(RKEY))localStorage.setItem(RKEY,R);localStorage.removeItem(k)}}catch(e){}}
 function adopt(r,both=true){S=mergeSaves(merge(JSON.parse(JSON.stringify(r))),S);syncUnlocks();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(acct)acct.last=Date.now();toast(both?'Progression fusionnée avec ton compte (le meilleur des deux est gardé)':'Progression récupérée depuis ton compte');if(curScr==='menu')refreshMenu()}
 function pushAcct(now){if(!sb||!acct||acPend)return;clearTimeout(acT);acT=setTimeout(async()=>{if(acBusy){acDirty=true;return}acBusy=true;
  const{error}=await sb.from('saves').upsert({user_id:acct.id,pseudo:acct.pseudo,data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});
@@ -1726,7 +1736,10 @@ $('#acForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!sb)ret
 $('#acKeepR').onclick=()=>{const r=acPend;acPend=null;adopt(r);acUI()};
 $('#acKeepL').onclick=()=>{acPend=null;pushAcct(true);acUI()};
 $('#acNow').onclick=async()=>{if(!acct)return;$('#acSync').textContent='Synchronisation…';const{data}=await sb.from('saves').select('data').eq('user_id',acct.id).maybeSingle();const r=data&&data.data;if(r&&r.v===2&&!sameS(merge(JSON.parse(JSON.stringify(r))),S))adopt(r);pushAcct(true);setTimeout(acUI,800)};
-$('#acOff').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}acct=null;$('#acTab [data-t=in]').click();acUI();toast('Déconnecté. Ta progression reste sur cet appareil.')};
+$('#acOff').onclick=async()=>{const a=acct;if(a){clearTimeout(acT);S.t=Date.now();S.uid=a.id;try{await sb.from('saves').upsert({user_id:a.id,pseudo:a.pseudo,data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()})}catch(e){}stashRun(a.id)}
+ try{await sb.auth.signOut()}catch(e){}acct=null;acPend=null;
+ S=defSave();syncUnlocks();persist();refreshAll();
+ $('#acTab [data-t=in]').click();acUI();toast('Déconnecté. Ta progression est sur ton compte ; cet appareil repart d\'une partie neuve.')};
 (async()=>{try{if(!window.claude)return;const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;const d=db.doc('data/users/'+id+'/asymptote');const snap=await d.get();rdoc=d;const r=snap.exists?snap.data().s:null;
  if(r&&r.v===2&&!sameS(merge(JSON.parse(JSON.stringify(r))),S)){S=mergeSaves(merge(JSON.parse(JSON.stringify(r))),S);syncUnlocks();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(curScr==='menu')refreshMenu();if(curScr==='city')cityOpen();toast('Progression synchronisée');pushRemote()}
  else if(S.t&&!r)pushRemote()}catch(e){}})();
