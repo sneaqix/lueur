@@ -6,7 +6,7 @@
 <title>Asymptote</title>
 <meta name="claude:search" content="Asymptote est un tower defense sur le thème des mathématiques, dessiné sur du papier millimétré : chaque tour est une fonction (affine, parabole, sinus, logarithme, exponentielle, valeur absolue, intégrale, Dirac…) dont le tir suit sa propre courbe, et les ennemis sont des nombres à ramener à zéro. On compose des fonctions pour créer des tours hybrides, on résout les équations des boss et des calculs éclair, et les axiomes gagnés débloquent des théorèmes permanents.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#fbfcf8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f86c8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
@@ -246,7 +246,7 @@ select{font:600 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);backg
 .eqin input:focus{outline:3px solid var(--blue)}
 /* téléphone tenu en portrait : toute l'interface est pivotée en paysage */
 html.rot,html.rot body{overflow:hidden;height:100%}
-html.rot body{position:fixed;top:0;left:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+html.rot body{position:fixed;top:var(--rt,0px);left:0;width:var(--rw);height:var(--rh);transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
 /* héros */
 #heroes{display:flex;gap:6px}
 .hb{position:relative;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:2.5px solid var(--hc);background:#fff;font:italic 700 19px/1 "STIX Two Text",Georgia,serif;color:var(--hc);display:grid;place-items:center;overflow:hidden}
@@ -978,9 +978,9 @@ html.rot .thd{padding-top:5px}html.rot .thd h2{font-size:18px}html.rot .tpts{fon
 <script>
 {
 const $=s=>document.querySelector(s);
-const isRot=()=>document.documentElement.classList.contains('rot');
-function BR(el){const r=el.getBoundingClientRect();if(!isRot())return r;const Hb=document.body.clientHeight;return{left:r.top,top:Hb-r.left-r.width,width:r.height,height:r.width}}
-const EP=ev=>isRot()?[ev.clientY,document.body.clientHeight-ev.clientX]:[ev.clientX,ev.clientY];
+const isRot=()=>document.documentElement.classList.contains('rot');let RT=0;
+function BR(el){const r=el.getBoundingClientRect();if(!isRot())return r;const Hb=document.body.clientHeight;return{left:r.top-RT,top:Hb-r.left-r.width,width:r.height,height:r.width}}
+const EP=ev=>isRot()?[ev.clientY-RT,document.body.clientHeight-ev.clientX]:[ev.clientX,ev.clientY];
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const fmt=n=>{n=Math.ceil(n);const a=Math.abs(n);return a<1e4?String(n):a<1e6?(n/1e3).toFixed(a<1e5?1:0).replace('.',',')+'k':a<1e9?(n/1e6).toFixed(1).replace('.',',')+'M':(n/1e9).toFixed(1).replace('.',',')+'G'};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2379,11 +2379,12 @@ function updHUD(force){
  if(G.gold>=3000&&!S.ach.rich)checkAch()}
 
 /* ---------- écrans ---------- */
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));curScr=id;
+function scrTint(){const c=curScr==='city'?'#2f86c8':curScr&&!$('#'+curScr).classList.contains('dim')?'#7cc4f5':'#1d2a47';document.documentElement.style.backgroundColor=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));curScr=id;scrTint();
  if(id==='menu')refreshMenu();if(id==='shop')renderShop();if(id==='ach')renderAch();if(id==='best')renderBest();if(id==='play'){pIdx=Math.max(0,MAPS.findIndex(m=>m.id===S.opts.map));requestAnimationFrame(renderPlay)}if(id==='opts')renderOpts();if(id==='acct')acUI();if(id==='lb')renderLb();if(id==='daily')renderDaily();if(id==='edit')renderEdit();if(id==='city')cityOpen();if(id==='camp')renderCamp();if(id==='tree'){TR.sel=null;renderTree();if(!TR.run){TR.run=true;requestAnimationFrame(drawTree)}}
  if(id==='pause'){const c=achCtx();$('#pSoon').innerHTML='<h3>Succès les plus proches</h3>'+ACH.filter(a=>!S.ach[a.id]).sort((a,b)=>achP(b,c)/b.g-achP(a,c)/a.g).slice(0,3).map(a=>achRow(a,c)).join('')}
  if(id==='pause'){$('#pInfo').textContent=G?`${G.daily?'Défi du jour':G.map.n} (${DIFFS[G.diff].n}), vague ${G.wave}. Axiomes en jeu : ${fmt(Math.round(G.sh*axMul()))}. Rentrer maintenant les garde tous ; si le CQFD tombe, tu n'en gardes que 70 %.`:'';$('#bSound').textContent='Son : '+(S.opts.sound?'activé':'coupé');$('#bCalc').textContent='Calcul éclair : '+(S.opts.calc?'activé':'désactivé')}}
-function closeScreens(){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));curScr=null}
+function closeScreens(){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));curScr=null;scrTint()}
 let backTo='city';
 const AX=n=>`<span class="m">∀</span>${n}`;
 function refreshMenu(){
@@ -2490,7 +2491,9 @@ $('#bSpeed').onclick=()=>{if(G){G.speed=G.speed%(bl('obs')>=5?4:3)+1;updHUD(true
 $('#go').onclick=()=>launch();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const mqP=matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:900px)');
-function applyRot(){const on=mqP.matches,h=document.documentElement;h.classList.toggle('rot',on);h.style.setProperty('--rw',innerHeight+'px');h.style.setProperty('--rh',innerWidth+'px');
+/* tél. tenu debout : le jeu tourné reste sous la barre d'état et au-dessus de la barre d'accueil ; ces bandes prennent la couleur de l'écran (scrTint) */
+function insets(){let d=document.getElementById('saProbe');if(!d){d=document.createElement('div');d.id='saProbe';d.style.cssText='position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';document.documentElement.appendChild(d)}const c=getComputedStyle(d);return[parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0]}
+function applyRot(){const on=mqP.matches,h=document.documentElement;h.classList.toggle('rot',on);const [it,ib]=on?insets():[0,0];RT=it;h.style.setProperty('--rt',it+'px');h.style.setProperty('--rw',(innerHeight-it-ib)+'px');h.style.setProperty('--rh',innerWidth+'px');
  requestAnimationFrame(()=>{if(G)layout();if(curScr==='city'){renderSheet();cityLayout()}if(curScr==='play')renderPlay();window.dispatchEvent(new Event('asymrot'))})}
 mqP.addEventListener?mqP.addEventListener('change',applyRot):mqP.addListener(applyRot);addEventListener('resize',()=>{if(isRot())applyRot()});applyRot();
 addEventListener('resize',()=>{if(G&&!curScr)layout()});document.addEventListener('pointerdown',()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
